@@ -52,7 +52,7 @@ function stopScan(){
   $("vid").srcObject=null;$("cam").classList.remove("on");$("scan").textContent="Scanner un code-barres";
 }
 
-const CHAMPS=["code","product_name","product_name_fr","brands","quantity","nutriscore_grade","nova_group","additives_tags","ingredients_text","ingredients_text_fr","labels_tags","ingredients_analysis_tags","ecoscore_grade","completeness"].join(",");
+const CHAMPS=["code","product_name","product_name_fr","brands","quantity","nutriscore_grade","nova_group","additives_tags","ingredients_text","ingredients_text_fr","labels_tags","ingredients_analysis_tags","ecoscore_grade","ecoscore_score","completeness","nutriments","categories_tags","origins","manufacturing_places","nutrition_grades"].join(",");
 
 async function lookup(code){
   say("Recherche du produit "+code+"…");
@@ -78,6 +78,83 @@ function texteIng(p){
   return t+" "+add;
 }
 
+
+const NSCOL={a:"#038141",b:"#85bb2f",c:"#fecb02",d:"#ee8100",e:"#e63e11"};
+const ECOCOL={"a-plus":"#026b36",a:"#038141",b:"#85bb2f",c:"#fecb02",d:"#ee8100",e:"#e63e11",f:"#b11f0e"};
+
+const SEUILS={
+  solide:{fat:[3,17.5],sat:[1.5,5],sug:[5,22.5],sel:[.3,1.5]},
+  boisson:{fat:[1.5,8.75],sat:[.75,2.5],sug:[2.5,11.25],sel:[.3,1.5]}
+};
+function niveauNut(v,s){if(v==null||isNaN(v))return null;return v<=s[0]?"bas":v<=s[1]?"moy":"haut"}
+const MOT={bas:"faible",moy:"moyen",haut:"élevé"};
+
+function estBoisson(p){
+  const c=p.categories_tags||[];
+  return c.some(x=>/beverage|boisson|drink|sodas|waters|juices/.test(x));
+}
+function nb(n){if(n==null||isNaN(n))return null;return Math.round(n*10)/10}
+function fmt(v,u){return v==null?"—":String(v).replace(".",",")+" "+u}
+
+function blocNutrition(p){
+  const N=p.nutriments||{},boisson=estBoisson(p),S=boisson?SEUILS.boisson:SEUILS.solide,
+        u=boisson?"100 ml":"100 g",
+        ns=(p.nutriscore_grade||p.nutrition_grades||"").toLowerCase(),
+        kcal=nb(N["energy-kcal_100g"]),
+        fat=nb(N.fat_100g),sat=nb(N["saturated-fat_100g"]),
+        sug=nb(N.sugars_100g),sel=nb(N.salt_100g),
+        fib=nb(N.fiber_100g),pro=nb(N.proteins_100g),
+        nAdd=(p.additives_tags||[]).length;
+  let h='<section class="bloc"><h2>Repères nutritionnels</h2>';
+  h+='<div class="nsrow">';
+  if(NSCOL[ns])h+='<div class="nsb'+(ns==="c"?" c":"")+'" style="background:'+NSCOL[ns]+'">'+ns.toUpperCase()+"</div>";
+  else h+='<div class="nsb x">non<br>calculé</div>';
+  h+='<div class="nsl"><b>Nutri-Score</b><span>'+(NSNOTE[ns]||"données nutritionnelles incomplètes dans la base")+"</span></div></div>";
+  const lignes=[
+    ["Calories",kcal,"kcal",null],
+    ["Matières grasses",fat,"g",niveauNut(fat,S.fat)],
+    ["dont acides gras saturés",sat,"g",niveauNut(sat,S.sat)],
+    ["Sucres",sug,"g",niveauNut(sug,S.sug)],
+    ["Sel",sel,"g",niveauNut(sel,S.sel)]
+  ];
+  if(fib!=null)lignes.push(["Fibres",fib,"g",null]);
+  if(pro!=null)lignes.push(["Protéines",pro,"g",null]);
+  let aucune=true;
+  for(const [nom,val,unite,niv] of lignes){
+    if(val!=null)aucune=false;
+    h+='<div class="nut"><span class="nd d-'+(niv||"neutre")+'"></span><span class="nn">'+nom+'</span><span class="nv">'+fmt(val,unite)+'</span><span class="nq">'+(niv?MOT[niv]:"")+"</span></div>";
+  }
+  if(aucune)h+='<p class="muted" style="padding-top:12px">Open Food Facts ne connaît pas encore le tableau nutritionnel de ce produit.</p>';
+  else h+='<p class="muted" style="padding-top:12px">Valeurs pour '+u+". Les niveaux faible, moyen et élevé suivent les seuils officiels de l'agence britannique de sécurité alimentaire, la référence utilisée par les étiquetages en feu tricolore. Les calories n'ont pas de seuil : elles dépendent de la portion et du reste de la journée.</p>";
+  h+='<div class="kpi"><div class="kp"><b>'+nAdd+"</b><span>additif"+(nAdd>1?"s":"")+" déclaré"+(nAdd>1?"s":"")+'</span></div><div class="kp"><b>'+(p.nova_group||"?")+'</b><span>groupe NOVA</span></div></div>';
+  return h+"</section>";
+}
+
+function blocEthique(p){
+  const tg=[].concat(p.labels_tags||[],p.ingredients_analysis_tags||[]),
+        eco=(p.ecoscore_grade||"").toLowerCase(),
+        lb=[];
+  for(const [k,v] of LABELS){if(tg.includes(k)&&!lb.includes(v))lb.push(v)}
+  const palme=tg.includes("en:palm-oil")?"Contient de l'huile de palme":tg.includes("en:may-contain-palm-oil")?"Peut contenir de l'huile de palme":null;
+  const bio=lb.some(x=>/Bio/.test(x)),eq=lb.some(x=>/équitable|Fairtrade|Havelaar/.test(x));
+  let h='<section class="bloc"><h2>Bio, labels et environnement</h2>';
+  if(ECOCOL[eco]){
+    h+='<div class="eco"><div class="ecb" style="background:'+ECOCOL[eco]+(eco==="c"?";color:#1a1a1a":"")+'">'+eco.toUpperCase().replace("-PLUS","+")+'</div><div class="nsl"><b>Green-Score</b><span>impact environnemental estimé, de A+ à F, calculé par Open Food Facts à partir d\'analyses de cycle de vie</span></div></div>';
+  }
+  h+='<div class="kpi">';
+  h+='<div class="kp"><b style="font-size:18px;color:'+(bio?"#1d9e75":"var(--ink3)")+'">'+(bio?"Oui":"Non")+'</b><span>bio certifié</span></div>';
+  h+='<div class="kp"><b style="font-size:18px;color:'+(eq?"#1d9e75":"var(--ink3)")+'">'+(eq?"Oui":"Non")+'</b><span>commerce équitable</span></div>';
+  h+="</div>";
+  if(lb.length)h+='<div class="lab">'+lb.map(x=>"<span>"+esc(x)+"</span>").join("")+"</div>";
+  if(palme)h+='<p class="muted">'+palme+". L'huile de palme non certifiée est l'un des principaux moteurs de la déforestation.</p>";
+  const org=[p.origins,p.manufacturing_places].filter(Boolean).join(" \u00b7 ");
+  h+='<p class="muted">'+(org?"Origine ou lieu de fabrication déclaré : "+esc(org)+".":"Aucune origine ni lieu de fabrication déclaré dans la base.")+"</p>";
+  h+='<p class="muted">Ce que cette application ne dit pas : les conditions de travail dans la filière, le bien-être animal, ou les pratiques du groupe propriétaire. Ces informations existent pour les grandes entreprises, mais elles évaluent surtout ce que les entreprises publient d\'elles-mêmes. Les attribuer à un produit précis serait une accusation mal fondée.</p>';
+  return h+"</section>";
+}
+
+const LEGENDE='<div class="leg"><div class="lg"><span class="pa pa-n1"></span><span><b>Établi</b> — reconnu par une autorité publique, mécanisme identifié</span></div><div class="lg"><span class="pa pa-n2"></span><span><b>Convergent</b> — plusieurs types de preuves concordent</span></div><div class="lg"><span class="pa pa-n3"></span><span><b>Signal à confirmer</b> — une seule étude, ou données précliniques</span></div></div>';
+
 const NSNOTE={a:"meilleure qualité nutritionnelle",b:"bonne qualité nutritionnelle",c:"qualité nutritionnelle moyenne",d:"qualité nutritionnelle médiocre",e:"qualité nutritionnelle la plus faible"};
 const LABELS=[
  ["en:organic","Bio certifié"],["fr:ab-agriculture-biologique","Bio (AB)"],["en:eu-organic","Bio européen"],
@@ -99,15 +176,8 @@ function rendreProduit(p){
   h+='<section class="bloc prod"><h2>'+esc(nom)+"</h2>";
   const mk=[p.brands,p.quantity].filter(Boolean).join(" · ");
   if(mk)h+='<p class="mk">'+esc(mk)+"</p>";
-  h+='<div class="scores">';
-  h+='<div class="sc"><span class="lb">Nutri-Score</span><span class="vl">'+(ns?ns.toUpperCase():"non calculé")+'</span><span class="nt">'+(NSNOTE[ns]||"données nutritionnelles incomplètes")+"</span></div>";
-  h+='<div class="sc"><span class="lb">Transformation</span><span class="vl">'+(nova?"Groupe "+nova:"non calculé")+'</span><span class="nt">'+(nova==4?"ultra-transformé":nova==3?"transformé":nova==2?"ingrédient culinaire":nova==1?"peu ou pas transformé":"catégorie ou ingrédients manquants")+"</span></div>";
-  h+="</div>";
-  const lb=[];
-  const tg=[].concat(p.labels_tags||[],p.ingredients_analysis_tags||[]);
-  for(const [k,v] of LABELS){if(tg.includes(k)&&!lb.includes(v))lb.push(v)}
-  if(lb.length)h+='<div class="lab">'+lb.map(x=>"<span>"+esc(x)+"</span>").join("")+"</div>";
   h+="</section>";
+  h+=blocNutrition(p);
 
   if(sansIng){
     h+='<section class="bloc"><h2>Liste d\'ingrédients absente</h2><p class="muted">Open Food Facts ne connaît pas encore la liste d\'ingrédients de ce produit, donc aucun additif ne peut être repéré. Ce n\'est pas un bon signe de qualité, seulement une fiche incomplète. Recopie la liste à la main, ou photographie l\'étiquette dans l\'application Open Food Facts pour compléter la base.</p></section>';
@@ -123,6 +193,7 @@ function rendreProduit(p){
     h+="</section>";
   }
   if(n)h+=liste(tous);
+  h+=blocEthique(p);
   h+=pied(p);
   poser(h);
 }
@@ -150,7 +221,7 @@ function bandeau(tous,n){
   (n3?'<span class="tv"><span class="pa pa-n3"></span>'+n3+" à confirmer</span>":"")+"</div></section>";
 }
 function liste(tous){
-  let h='<section class="bloc"><h2>Ce que l\'on sait de chaque marqueur</h2><p class="muted">Classés du plus établi au plus incertain. Touche une ligne pour tout lire.</p>';
+  let h='<section class="bloc"><h2>Ce que l\'on sait de chaque marqueur</h2><p class="muted">Classés du plus établi au plus incertain. Touche une ligne pour tout lire.</p>'+LEGENDE;
   tous.forEach((o,j)=>{h+=fiche(o,j)});
   return h+"</section>";
 }

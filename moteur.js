@@ -18,7 +18,7 @@ function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g
 
 function fiche(o,i){
   const n=NIV[o.niv];
-  return `<article class="f">
+  return `<article class="f f${o.niv}">
   <button class="fh" aria-expanded="false" data-i="${i}">
     <span class="pa pa-${n.c}" aria-hidden="true"></span>
     <span class="ft"><span class="fn">${esc(o.nom)}</span><span class="fl">${n.t}${o.fam?" &middot; "+esc(o.fam).toLowerCase():""}</span></span>

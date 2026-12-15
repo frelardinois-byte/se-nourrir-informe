@@ -6,9 +6,15 @@ l'on en sait.
 
 Elle ne donne pas de note globale. Elle sépare trois choses :
 
-1. **La qualité nutritionnelle** : le Nutri-Score, repris d'Open Food Facts.
-2. **Le degré de transformation** : le groupe NOVA, avec les marqueurs détectés affichés.
+1. **Les repères nutritionnels** : Nutri-Score en couleur, puis calories, matières
+   grasses, acides gras saturés, sucres et sel, chacun en faible, moyen ou élevé
+   selon les seuils de l'agence britannique de sécurité alimentaire (seuils
+   adaptés automatiquement pour les boissons).
+2. **Le degré de transformation** : le groupe NOVA, le nombre d'additifs, et les
+   marqueurs détectés affichés un par un.
 3. **Les appels gradués à la précaution** : une pastille par marqueur, à trois niveaux.
+4. **Bio, labels et environnement** : Green-Score, labels certifiés, huile de palme,
+   origine déclarée, et ce que l'application se refuse à affirmer.
 
 ## Les trois niveaux
 
