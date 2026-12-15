@@ -105,7 +105,7 @@ function blocNutrition(p){
         sug=nb(N.sugars_100g),sel=nb(N.salt_100g),
         fib=nb(N.fiber_100g),pro=nb(N.proteins_100g),
         nAdd=(p.additives_tags||[]).length;
-  let h='<section class="bloc"><h2>Repères nutritionnels</h2>';
+  let h='<section class="bloc b-nut"><h2>Repères nutritionnels</h2>';
   h+='<div class="nsrow">';
   if(NSCOL[ns])h+='<div class="nsb'+(ns==="c"?" c":"")+'" style="background:'+NSCOL[ns]+'">'+ns.toUpperCase()+"</div>";
   else h+='<div class="nsb x">non<br>calculé</div>';
@@ -137,7 +137,7 @@ function blocEthique(p){
   for(const [k,v] of LABELS){if(tg.includes(k)&&!lb.includes(v))lb.push(v)}
   const palme=tg.includes("en:palm-oil")?"Contient de l'huile de palme":tg.includes("en:may-contain-palm-oil")?"Peut contenir de l'huile de palme":null;
   const bio=lb.some(x=>/Bio/.test(x)),eq=lb.some(x=>/équitable|Fairtrade|Havelaar/.test(x));
-  let h='<section class="bloc"><h2>Bio, labels et environnement</h2>';
+  let h='<section class="bloc b-eco"><h2>Bio, labels et environnement</h2>';
   if(ECOCOL[eco]){
     h+='<div class="eco"><div class="ecb" style="background:'+ECOCOL[eco]+(eco==="c"?";color:#1a1a1a":"")+'">'+eco.toUpperCase().replace("-PLUS","+")+'</div><div class="nsl"><b>Green-Score</b><span>impact environnemental estimé, de A+ à F, calculé par Open Food Facts à partir d\'analyses de cycle de vie</span></div></div>';
   }
@@ -176,22 +176,22 @@ function rendreProduit(p){
         sansIng=!(p.ingredients_text_fr||p.ingredients_text);
   let h="";
 
-  h+='<section class="bloc prod"><h2>'+esc(nom)+"</h2>";
+  h+='<section class="bloc prod b-prod"><h2>'+esc(nom)+"</h2>";
   const mk=[p.brands,p.quantity].filter(Boolean).join(" · ");
   if(mk)h+='<p class="mk">'+esc(mk)+"</p>";
   h+="</section>";
   h+=blocNutrition(p);
 
   if(sansIng){
-    h+='<section class="bloc"><h2>Liste d\'ingrédients absente</h2><p class="muted">Open Food Facts ne connaît pas encore la liste d\'ingrédients de ce produit, donc aucun additif ne peut être repéré. Ce n\'est pas un bon signe de qualité, seulement une fiche incomplète. Recopie la liste à la main, ou photographie l\'étiquette dans l\'application Open Food Facts pour compléter la base.</p></section>';
+    h+='<section class="bloc b-fia"><h2>Liste d\'ingrédients absente</h2><p class="muted">Open Food Facts ne connaît pas encore la liste d\'ingrédients de ce produit, donc aucun additif ne peut être repéré. Ce n\'est pas un bon signe de qualité, seulement une fiche incomplète. Recopie la liste à la main, ou photographie l\'étiquette dans l\'application Open Food Facts pour compléter la base.</p></section>';
   } else if(n===0){
-    h+='<section class="bloc"><h2>Aucun marqueur repéré</h2><p class="muted">La liste d\'ingrédients connue ne contient aucun additif ni ingrédient d\'usage industriel que cette application sache reconnaître. Vérifie tout de même sur l\'emballage : la fiche peut être partielle ou dater.</p></section>';
+    h+='<section class="bloc b-trans"><h2>Aucun marqueur repéré</h2><p class="muted">La liste d\'ingrédients connue ne contient aucun additif ni ingrédient d\'usage industriel que cette application sache reconnaître. Vérifie tout de même sur l\'emballage : la fiche peut être partielle ou dater.</p></section>';
   } else {
     h+=bandeau(tous,n);
   }
 
   if(r.mel.length){
-    h+='<section class="bloc mel"><h2>Combinaison repérée</h2><p class="muted">Les additifs sont presque toujours évalués un par un, faute de données sur leurs effets quand ils sont avalés ensemble. Les travaux sur les mélanges sont récents, et ce produit correspond à un profil identifié.</p>';
+    h+='<section class="bloc mel b-mel"><h2>Combinaison repérée</h2><p class="muted">Les additifs sont presque toujours évalués un par un, faute de données sur leurs effets quand ils sont avalés ensemble. Les travaux sur les mélanges sont récents, et ce produit correspond à un profil identifié.</p>';
     r.mel.forEach((m,j)=>{h+=fiche(m,"m"+j)});
     h+="</section>";
   }
@@ -204,10 +204,10 @@ function rendreProduit(p){
 function rendreTexte(txt){
   const r=analyse(txt),tous=[...r.add,...r.mar].sort((a,b)=>a.niv-b.niv),n=tous.length;
   let h="";
-  if(n===0)h+='<section class="bloc"><h2>Aucun marqueur repéré</h2><p class="muted">Cette liste ne contient aucun additif ni ingrédient d\'usage industriel que l\'application sache reconnaître. Cela ne veut pas dire que le produit soit peu transformé : la liste peut être incomplète, mal recopiée, ou contenir une formulation non encore couverte.</p></section>';
+  if(n===0)h+='<section class="bloc b-trans"><h2>Aucun marqueur repéré</h2><p class="muted">Cette liste ne contient aucun additif ni ingrédient d\'usage industriel que l\'application sache reconnaître. Cela ne veut pas dire que le produit soit peu transformé : la liste peut être incomplète, mal recopiée, ou contenir une formulation non encore couverte.</p></section>';
   else h+=bandeau(tous,n);
   if(r.mel.length){
-    h+='<section class="bloc mel"><h2>Combinaison repérée</h2><p class="muted">Les additifs sont presque toujours évalués un par un. Ce produit correspond à un profil de mélange identifié par la recherche.</p>';
+    h+='<section class="bloc mel b-mel"><h2>Combinaison repérée</h2><p class="muted">Les additifs sont presque toujours évalués un par un. Ce produit correspond à un profil de mélange identifié par la recherche.</p>';
     r.mel.forEach((m,j)=>{h+=fiche(m,"m"+j)});
     h+="</section>";
   }
@@ -218,21 +218,21 @@ function rendreTexte(txt){
 
 function bandeau(tous,n){
   const n1=tous.filter(x=>x.niv===1).length,n2=tous.filter(x=>x.niv===2).length,n3=tous.filter(x=>x.niv===3).length;
-  return '<section class="bloc"><h2>Degré de transformation</h2><p class="gr">Groupe NOVA 4 · aliment ultra-transformé</p><p class="muted">Au moins un marqueur d\'ultra-transformation est présent, ce qui suffit à classer le produit en groupe 4 selon la règle de la classification NOVA. '+n+" marqueur"+(n>1?"s":"")+" repéré"+(n>1?"s":"")+'.</p><div class="tally">'+
+  return '<section class="bloc b-trans"><h2>Degré de transformation</h2><p class="gr">Groupe NOVA 4 · aliment ultra-transformé</p><p class="muted">Au moins un marqueur d\'ultra-transformation est présent, ce qui suffit à classer le produit en groupe 4 selon la règle de la classification NOVA. '+n+" marqueur"+(n>1?"s":"")+" repéré"+(n>1?"s":"")+'.</p><div class="tally">'+
   (n1?'<span class="tv"><span class="pa pa-n1"></span>'+n1+" établi"+(n1>1?"s":"")+"</span>":"")+
   (n2?'<span class="tv"><span class="pa pa-n2"></span>'+n2+" convergent"+(n2>1?"s":"")+"</span>":"")+
   (n3?'<span class="tv"><span class="pa pa-n3"></span>'+n3+" à confirmer</span>":"")+"</div></section>";
 }
 function liste(tous){
-  let h='<section class="bloc"><h2>Ce que l\'on sait de chaque marqueur</h2><p class="muted">Classés du plus établi au plus incertain. Touche une ligne pour tout lire.</p>'+LEGENDE;
+  let h='<section class="bloc b-fich"><h2>Ce que l\'on sait de chaque marqueur</h2><p class="muted">Classés du plus établi au plus incertain. Touche une ligne pour tout lire.</p>'+LEGENDE;
   tous.forEach((o,j)=>{h+=fiche(o,j)});
   return h+"</section>";
 }
 function pied(p){
-  let h='<section class="bloc alt"><h2>Le réflexe utile</h2><p>Plutôt que d\'écarter un produit, compare-le à ses voisins du même rayon : dans une même catégorie, choisis le meilleur Nutri-Score et la liste d\'ingrédients la plus courte. C\'est la recommandation constante des équipes qui publient ces travaux, et la seule qui transforme l\'information en choix possible.</p></section>';
+  let h='<section class="bloc alt b-alt"><h2>Le réflexe utile</h2><p>Plutôt que d\'écarter un produit, compare-le à ses voisins du même rayon : dans une même catégorie, choisis le meilleur Nutri-Score et la liste d\'ingrédients la plus courte. C\'est la recommandation constante des équipes qui publient ces travaux, et la seule qui transforme l\'information en choix possible.</p></section>';
   if(p){
     const c=Math.round((p.completeness||0)*100);
-    h+='<section class="bloc"><h2>Fiabilité de la fiche</h2><p class="muted">Fiche Open Food Facts complétée à '+c+" %. Une fiche incomplète peut masquer des ingrédients. Vérifie sur l'emballage avant de conclure.</p>";
+    h+='<section class="bloc b-fia"><h2>Fiabilité de la fiche</h2><p class="muted">Fiche Open Food Facts complétée à '+c+" %. Une fiche incomplète peut masquer des ingrédients. Vérifie sur l'emballage avant de conclure.</p>";
     if(p.code)h+='<p class="muted"><a href="https://world.openfoodfacts.org/product/'+esc(p.code)+'">Voir ou corriger cette fiche sur Open Food Facts</a></p>';
     h+="</section>";
   }

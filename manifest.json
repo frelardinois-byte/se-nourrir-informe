@@ -3,7 +3,7 @@
   "short_name": "Ethiket",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f3e3d1",
-  "theme_color": "#f3e3d1",
+  "background_color": "#e9cfb2",
+  "theme_color": "#e9cfb2",
   "description": "Ethiket — analyse d'étiquettes alimentaires : additifs, marqueurs d'ultra-transformation et niveau de preuve de chacun."
 }
