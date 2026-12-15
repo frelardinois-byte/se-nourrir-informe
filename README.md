@@ -55,6 +55,11 @@ que des avis de l'ANSES, de l'EFSA et du CIRC.
 Les chiffres tirés de publications de 2026 sur les conservateurs et les colorants
 proviennent de communiqués et restent à vérifier sur les articles eux-mêmes.
 
+## Charte éditoriale
+
+Ce que l'application affiche, à quelles conditions, et ce qu'elle s'interdit :
+voir [CHARTE.md](CHARTE.md). Elle est contraignante.
+
 ## Licence
 
 Code sous licence MIT. Données produits sous ODbL (Open Food Facts).
