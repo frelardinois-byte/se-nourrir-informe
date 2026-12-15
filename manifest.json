@@ -1,0 +1,9 @@
+{
+  "name": "Se nourrir informé",
+  "short_name": "Nourrir informé",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#faf9f7",
+  "theme_color": "#faf9f7",
+  "description": "Analyse d'étiquettes alimentaires : additifs, marqueurs d'ultra-transformation et niveau de preuve de chacun."
+}

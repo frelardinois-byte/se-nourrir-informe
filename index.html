@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Se nourrir informé</title>
+<meta name="description" content="Scanne un produit alimentaire et découvre, pour chaque additif et chaque marqueur d'ultra-transformation, ce que la recherche sait vraiment : niveau de preuve, étude, financement et objections.">
+<meta name="theme-color" content="#faf9f7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nourrir informé">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23854f0b' stroke-width='3' stroke-dasharray='5 4'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#faf9f7;--card:#fff;--ink:#1a1a1a;--ink2:#565656;--ink3:#7d7d7d;--line:#e4e1dc;--n1:#d85a30;--n1d:#993c1d;--n2:#ba7517;--n2d:#854f0b;--n3:#9a9a9a;--n3d:#5e5e5e;--acc:#185fa5;--accb:#e9f0f7;--melb:#f3eefb}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1b19;--card:#262523;--ink:#f0eeea;--ink2:#b6b2aa;--ink3:#8f8b84;--line:#3a3836;--n1:#f0997b;--n1d:#f5c4b3;--n2:#ef9f27;--n2d:#fac775;--n3:#9a9a9a;--n3d:#c4c4c4;--acc:#85b7eb;--accb:#1d2a35;--melb:#241f33}}
+*{box-sizing:border-box;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.62;padding-top:env(safe-area-inset-top)}
+h1,h2,h3,h4{font-weight:500;line-height:1.3;margin:0}
+button{font:inherit;cursor:pointer}
+p{margin:0 0 12px}
+.wrap{max-width:560px;margin:0 auto;padding:0 18px 70px}
+.muted{color:var(--ink2);font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{padding:28px 0 18px}
+header h1{font-size:25px;letter-spacing:-.01em}
+header p{color:var(--ink2);font-size:15px;margin:8px 0 0}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.bscan{width:100%;padding:16px;border:none;border-radius:11px;background:var(--ink);color:var(--bg);font-size:17px;font-weight:500}
+.brow{display:flex;gap:9px;margin-top:10px}
+.b2{flex:1;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink2);font-size:15px}
+#cam{display:none;margin-top:12px}
+#cam.on{display:block}
+video{width:100%;border-radius:11px;background:#000;display:block;aspect-ratio:4/3;object-fit:cover}
+.camhint{font-size:14px;color:var(--ink2);margin:9px 0 0;text-align:center}
+.manual{display:none;margin-top:12px}
+.manual.on{display:block}
+.manual label{display:block;font-size:14.5px;color:var(--ink2);margin-bottom:7px}
+input[type=text],textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+textarea{min-height:110px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.st{font-size:14.5px;color:var(--ink2);margin:11px 0 0;display:none}
+.st.on{display:block}
+.st.bad{color:var(--n1d)}
+
+.bloc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:17px 17px 5px;margin-bottom:16px}
+.bloc h2{font-size:17px;margin-bottom:10px}
+.prod h2{font-size:20px;margin-bottom:4px}
+.prod .mk{color:var(--ink3);font-size:14.5px;margin-bottom:14px}
+.scores{display:flex;gap:10px;flex-wrap:wrap;padding-bottom:14px}
+.sc{flex:1;min-width:128px;border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+.sc .lb{font-size:12.5px;color:var(--ink3);display:block}
+.sc .vl{font-size:17px;font-weight:500;display:block;margin-top:3px}
+.sc .nt{font-size:12.5px;color:var(--ink3);display:block;margin-top:3px;line-height:1.45}
+.gr{font-size:19px;font-weight:500;margin-bottom:8px}
+.tally{display:flex;flex-wrap:wrap;gap:14px;padding:12px 0 16px;border-top:1px solid var(--line);margin-top:4px}
+.tv{display:flex;align-items:center;gap:7px;font-size:14.5px;color:var(--ink2)}
+.pa{width:15px;height:15px;border-radius:50%;flex:none;display:inline-block}
+.pa-n1{background:var(--n1);border:1.5px solid var(--n1d)}
+.pa-n2{background:linear-gradient(90deg,var(--n2) 50%,transparent 50%);border:1.5px solid var(--n2d)}
+.pa-n3{background:transparent;border:1.5px dashed var(--n3d)}
+.mel{background:var(--melb);border-color:transparent}
+.alt{background:var(--accb);border-color:transparent;padding-bottom:6px}
+.alt p{font-size:15.5px}
+.f{border-top:1px solid var(--line)}
+.fh{display:flex;align-items:center;gap:11px;width:100%;padding:14px 0;background:none;border:none;text-align:left;color:var(--ink)}
+.ft{flex:1;min-width:0}
+.fn{display:block;font-size:16px;font-weight:500;line-height:1.35}
+.fl{display:block;font-size:13.5px;color:var(--ink3);margin-top:2px}
+.fc{font-size:19px;color:var(--ink3);flex:none;width:18px;text-align:center}
+.fb{padding:0 0 14px}
+.fb h4{font-size:13px;color:var(--ink3);margin:14px 0 4px;font-weight:500}
+.fb h4:first-child{margin-top:0}
+.fb p{font-size:15.5px;margin:0;color:var(--ink)}
+.lab{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:14px}
+.lab span{font-size:14px;border:1px solid var(--line);border-radius:999px;padding:5px 11px;color:var(--ink2)}
+.garde{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:17px;margin:4px 0 16px;font-size:15px;line-height:1.6}
+.garde h3{font-size:16px;margin-bottom:10px}
+.garde ul{margin:0;padding-left:19px}
+.garde li{margin-bottom:9px}
+.garde li:last-child{margin-bottom:0}
+.meth{font-size:14.5px;color:var(--ink2)}
+.meth h3{font-size:16px;color:var(--ink)}
+.meth p{margin:0 0 11px}
+.cr{font-size:13.5px;color:var(--ink3);text-align:center;margin-top:22px;line-height:1.6}
+.cr a{color:var(--ink3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<h1>Se nourrir informé</h1>
+<p>Ce que contient un produit, et surtout ce qu'on sait vraiment de chaque ingrédient.</p>
+</header>
+
+<section class="panel">
+<button class="bscan" id="scan">Scanner un code-barres</button>
+<div class="brow">
+<button class="b2" id="tcode">Saisir le code</button>
+<button class="b2" id="ting">Saisir les ingrédients</button>
+</div>
+<div id="cam"><video id="vid" playsinline muted></video><p class="camhint" id="hint">Cadre le code-barres. La lecture se fait automatiquement.</p></div>
+<div class="manual" id="mcode">
+<label for="code">Les 13 chiffres sous le code-barres</label>
+<input type="text" id="code" inputmode="numeric" placeholder="3017620422003">
+<div class="brow"><button class="b2" id="gocode" style="flex:1">Chercher ce produit</button></div>
+</div>
+<div class="manual" id="ming">
+<label for="ing">La liste d'ingrédients, recopiée de l'emballage</label>
+<textarea id="ing" placeholder="Farine de blé, sirop de glucose-fructose, amidon modifié, émulsifiant E471, arôme..."></textarea>
+<div class="brow"><button class="b2" id="going" style="flex:1">Analyser cette liste</button></div>
+</div>
+<p class="st" id="st"></p>
+</section>
+
+<div id="res"></div>
+
+<section class="garde">
+<h3>Trois limites qui valent pour tout ce qui s'affiche ici</h3>
+<ul>
+<li><strong>La dose reste inconnue.</strong> Les fabricants n'ont pas à indiquer la quantité d'un additif. L'application signale une présence, jamais une quantité : elle ne peut donc pas mesurer une nocivité.</li>
+<li><strong>Les risques portent sur l'alimentation entière.</strong> Les chiffres cités mesurent la part d'aliments ultra-transformés dans un régime, sur plusieurs années, et non le danger d'un seul paquet.</li>
+<li><strong>Un niveau n'est pas une gravité.</strong> Les trois pastilles disent où en est la connaissance, pas à quel point un produit serait dangereux.</li>
+</ul>
+</section>
+
+<section class="garde meth">
+<h3>Comment les niveaux sont attribués</h3>
+<p><strong>Établi</strong> : l'association est reconnue par une autorité publique indépendante, comme l'ANSES ou le Centre international de recherche sur le cancer, et un mécanisme biologique est identifié.</p>
+<p><strong>Convergent</strong> : plusieurs types de preuves concordent, par exemple une cohorte, une expérimentation animale et un essai humain, ou bien la même association retrouvée sur plusieurs maladies différentes.</p>
+<p><strong>Signal à confirmer</strong> : une seule cohorte, une analyse de sous-groupe, ou uniquement des données précliniques. La plupart des additifs se trouvent ici.</p>
+<p>Les données d'association proviennent pour l'essentiel de la cohorte française NutriNet-Santé, qui suit plus de 100 000 adultes volontaires. C'est sa principale faiblesse : une même cohorte, composée à près de 80 % de femmes, plus diplômées que la moyenne. Une nouvelle publication tirée de cette cohorte ne confirme donc pas la précédente, puisqu'il s'agit de la même population. Ce qui manque est une réplication par d'autres équipes.</p>
+<p>Le financement de chaque étude est indiqué sur chaque fiche, dans les deux sens. Une déclaration absente n'est jamais présentée comme une absence de conflit d'intérêts, mais comme un financement non déclaré.</p>
+<p>Les objections sérieuses sont affichées, y compris celles qui affaiblissent les résultats : la critique de l'agence allemande d'évaluation des risques sur l'étude des conservateurs, et la position de l'Agence nationale de sécurité sanitaire, qui estime que les classifications fondées sur le degré de transformation ne peuvent pas être traduites en risque sanitaire.</p>
+</section>
+
+<p class="cr">Les données produits proviennent d'<a href="https://world.openfoodfacts.org">Open Food Facts</a>, base ouverte et collaborative, sous licence ODbL. Le Nutri-Score et le groupe NOVA affichés sont ceux calculés par Open Food Facts. Les fiches de preuve sont propres à cette application.</p>
+
+</div>
+<script src="vendor/barcode-polyfill.js"></script>
+<script src="data.js"></script>
+<script src="moteur.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
