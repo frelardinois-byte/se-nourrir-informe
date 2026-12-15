@@ -130,6 +130,38 @@ function blocNutrition(p){
   return h+"</section>";
 }
 
+
+function ficheLabel(o,i){
+  const NIVL={1:"Certification par un organisme tiers",2:"Vérifié par un tiers",3:"Mention non certifiée"};
+  return `<article class="f flab">
+  <button class="fh" aria-expanded="false" data-i="l${i}">
+    <span class="ft"><span class="fn">${esc(o.nom)}</span><span class="fl">${NIVL[o.niv]||""}</span></span>
+    <span class="fc" aria-hidden="true">+</span>
+  </button>
+  <div class="fb" hidden>
+    <h4>Ce qu'il certifie</h4><p>${esc(o.certifie)}</p>
+    <h4>Ce qu'il ne certifie pas</h4><p>${esc(o.certifiePas)}</p>
+    ${o.limites?`<h4>Limites connues</h4><p>${esc(o.limites)}</p>`:""}
+    <h4>Qui contrôle</h4><p>${esc(o.org)}</p>
+    <h4>Portée</h4><p>${esc(o.perimetre)}</p>
+  </div></article>`;
+}
+
+function blocLabels(p){
+  const tg=[].concat(p.labels_tags||[],p.ingredients_analysis_tags||[]);
+  const vus=[],trouves=[];
+  for(const f of (typeof LABELS_FICHES!=="undefined"?LABELS_FICHES:[])){
+    if(f.tags.some(t=>tg.includes(t))&&!vus.includes(f.nom)){vus.push(f.nom);trouves.push(f)}
+  }
+  if(!trouves.length)return "";
+  trouves.sort((a,b)=>a.niv-b.niv);
+  let h='<section class="bloc b-lab"><h2>Ce que les labels garantissent</h2>';
+  h+='<p class="muted">Un label certifie une chose précise, pas une entreprise entière. Touche une ligne pour voir ce qu\'il garantit et ce qu\'il ne garantit pas.</p>';
+  trouves.forEach((o,j)=>{h+=ficheLabel(o,j)});
+  h+="</section>";
+  return h;
+}
+
 function blocEthique(p){
   const tg=[].concat(p.labels_tags||[],p.ingredients_analysis_tags||[]),
         eco=(p.ecoscore_grade||"").toLowerCase(),
@@ -145,7 +177,6 @@ function blocEthique(p){
   h+='<div class="kp"><b style="font-size:18px;color:'+(bio?"#2e7d4f":"var(--ink3)")+'">'+(bio?"Oui":"Non")+'</b><span>bio certifié</span></div>';
   h+='<div class="kp"><b style="font-size:18px;color:'+(eq?"#2e7d4f":"var(--ink3)")+'">'+(eq?"Oui":"Non")+'</b><span>commerce équitable</span></div>';
   h+="</div>";
-  if(lb.length)h+='<div class="lab">'+lb.map(x=>"<span>"+esc(x)+"</span>").join("")+"</div>";
   if(palme)h+='<p class="muted">'+palme+". L'huile de palme non certifiée est l'un des principaux moteurs de la déforestation.</p>";
   const org=[p.origins,p.manufacturing_places].filter(Boolean).join(" \u00b7 ");
   h+='<p class="muted">'+(org?"Origine ou lieu de fabrication déclaré : "+esc(org)+".":"Aucune origine ni lieu de fabrication déclaré dans la base.")+"</p>";
@@ -196,6 +227,7 @@ function rendreProduit(p){
     h+="</section>";
   }
   if(n)h+=liste(tous);
+  h+=blocLabels(p);
   h+=blocEthique(p);
   h+=pied(p);
   poser(h);
