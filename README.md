@@ -1,6 +1,6 @@
-# Se nourrir informé
+# Ethiket
 
-Application web qui analyse un produit alimentaire et affiche, pour chaque additif
+*Étiquette* et *éthique*. Application web qui analyse un produit alimentaire et affiche, pour chaque additif
 et chaque marqueur d'ultra-transformation, **le niveau de preuve réel** de ce que
 l'on en sait.
 

@@ -149,7 +149,10 @@ function blocEthique(p){
   if(palme)h+='<p class="muted">'+palme+". L'huile de palme non certifiée est l'un des principaux moteurs de la déforestation.</p>";
   const org=[p.origins,p.manufacturing_places].filter(Boolean).join(" \u00b7 ");
   h+='<p class="muted">'+(org?"Origine ou lieu de fabrication déclaré : "+esc(org)+".":"Aucune origine ni lieu de fabrication déclaré dans la base.")+"</p>";
-  h+='<p class="muted">Ce que cette application ne dit pas : les conditions de travail dans la filière, le bien-être animal, ou les pratiques du groupe propriétaire. Ces informations existent pour les grandes entreprises, mais elles évaluent surtout ce que les entreprises publient d\'elles-mêmes. Les attribuer à un produit précis serait une accusation mal fondée.</p>';
+  h+='<h3 class="sous">Ce que cette application ne dit pas, et pourquoi</h3>';
+  h+='<p class="muted">Les conditions de travail dans la filière, le bien-être animal et les pratiques du groupe propriétaire ne sont pas affichés. Des classements existent pour les grandes entreprises, mais ils portent sur des groupes entiers et mesurent surtout ce que ces groupes publient d\'eux-mêmes. Les attribuer à un pot ou à un paquet précis serait une accusation mal fondée.</p>';
+  h+='<p class="muted">Des campagnes de boycott existent aussi contre certains fabricants. Elles ne sont pas affichées ici, pour deux raisons que nous préférons dire plutôt que taire. D\'abord, relier une marque à son groupe propriétaire est aujourd\'hui peu fiable : les bases ouvertes sont incomplètes et ne suivent pas les rachats, si bien qu\'on risquerait d\'imputer à une entreprise des faits qui ne la concernent plus. Ensuite, ces campagnes répondent à des motifs très différents, de la santé publique aux conflits géopolitiques, et les présenter pêle-mêle reviendrait à prendre parti sans le dire.</p>';
+  h+='<p class="muted">Ce qui pourra être affiché plus tard, ce sont les procédures officielles : une condamnation, une enquête ouverte, une saisine acceptée. Avec, chaque fois, qui porte l\'accusation, à quelle date, où en est la procédure, et la réponse de l\'entreprise.</p>';
   return h+"</section>";
 }
 
