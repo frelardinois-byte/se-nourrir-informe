@@ -142,8 +142,8 @@ function blocEthique(p){
     h+='<div class="eco"><div class="ecb" style="background:'+ECOCOL[eco]+(eco==="c"?";color:#1a1a1a":"")+'">'+eco.toUpperCase().replace("-PLUS","+")+'</div><div class="nsl"><b>Green-Score</b><span>impact environnemental estimé, de A+ à F, calculé par Open Food Facts à partir d\'analyses de cycle de vie</span></div></div>';
   }
   h+='<div class="kpi">';
-  h+='<div class="kp"><b style="font-size:18px;color:'+(bio?"#1d9e75":"var(--ink3)")+'">'+(bio?"Oui":"Non")+'</b><span>bio certifié</span></div>';
-  h+='<div class="kp"><b style="font-size:18px;color:'+(eq?"#1d9e75":"var(--ink3)")+'">'+(eq?"Oui":"Non")+'</b><span>commerce équitable</span></div>';
+  h+='<div class="kp"><b style="font-size:18px;color:'+(bio?"#2e7d4f":"var(--ink3)")+'">'+(bio?"Oui":"Non")+'</b><span>bio certifié</span></div>';
+  h+='<div class="kp"><b style="font-size:18px;color:'+(eq?"#2e7d4f":"var(--ink3)")+'">'+(eq?"Oui":"Non")+'</b><span>commerce équitable</span></div>';
   h+="</div>";
   if(lb.length)h+='<div class="lab">'+lb.map(x=>"<span>"+esc(x)+"</span>").join("")+"</div>";
   if(palme)h+='<p class="muted">'+palme+". L'huile de palme non certifiée est l'un des principaux moteurs de la déforestation.</p>";
