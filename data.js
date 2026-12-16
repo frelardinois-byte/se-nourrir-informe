@@ -48,10 +48,10 @@ pourquoi:"Convergent malgré un effet épidémiologique modeste, parce que c'est
 fin:"Financement public.",
 cont:"L'essai humain portait sur seize personnes, pendant onze jours, à une dose de 15 g par jour, bien supérieure à la consommation courante."},
 
-{k:["e433","polysorbate 80","polysorbate"],nom:"Polysorbate 80 (E433)",fam:"Émulsifiant",niv:2,
+{k:["e433","polysorbate 80","polysorbate"],nom:"Polysorbate 80 (E433)",fam:"Émulsifiant",niv:3,
 quoi:"Émulsifiant de synthèse, utilisé notamment dans les glaces et certaines sauces.",
 assoc:"Pas d'étude de cohorte propre, mais il est l'un des deux émulsifiants dont l'effet expérimental est le mieux documenté.",
-pourquoi:"Convergent sur le plan du mécanisme : chez la souris, inflammation intestinale, altération du microbiote et syndrome métabolique, avec davantage de tumeurs du côlon dans un modèle de cancer lié à l'inflammation. Effet délétère net aussi sur le microbiote humain en laboratoire.",
+pourquoi:"Signal à confirmer, et parmi les mieux étayés du tableau du côté expérimental : chez la souris, inflammation intestinale, altération du microbiote et syndrome métabolique, avec davantage de tumeurs du côlon dans un modèle de cancer lié à l'inflammation. Effet délétère net aussi sur le microbiote humain en laboratoire. Mais il n'existe aucune donnée humaine en population : un mécanisme bien décrit n'est pas une preuve d'effet chez l'homme, et les données précliniques seules relèvent du niveau le plus bas de cette échelle.",
 fin:"Financement public.",
 cont:"Aucune donnée chez l'humain en population. Le niveau repose entièrement sur l'expérimentation animale et cellulaire."},
 
@@ -94,7 +94,7 @@ fin:"Financement public.",cont:"Un effet propre est peu plausible. C'est très p
 
 {k:["e339","e340","e341","e343","e450","e451","e452","phosphate","diphosphate","polyphosphate","triphosphate"],nom:"Phosphates (E339, E340, E450 à E452)",fam:"Stabilisant, acidifiant",niv:3,
 quoi:"Sels de phosphore qui retiennent l'eau, stabilisent les textures et servent de poudres levantes.",
-assoc:"Phosphate tripotassique : diabète de type 2 supérieur de 15 % par tranche de 500 mg par jour. Les diphosphates apparaissent dans un mélange associé à l'hypertension. L'EFSA les classe parmi les additifs à risque élevé de surexposition.",
+assoc:"Phosphate tripotassique : diabète de type 2 supérieur de 15 % par tranche de 500 mg par jour. Les diphosphates apparaissent dans un mélange associé à l'hypertension. Open Food Facts range les phosphates parmi les additifs pour lesquels un risque de surexposition est signalé : c'est un résumé calculé par Open Food Facts à partir des avis, et non une catégorie de l'EFSA, qui n'en publie aucune. Le fait lui-même est dit plus haut, daté et attribué.",
 pourquoi:"Signal à confirmer pour la maladie, mais la question de la surexposition, elle, est reconnue par l'EFSA et indépendante de ces cohortes.",
 fin:"Financement public.",
 cont:"L'excès de phosphore est surtout documenté chez les personnes insuffisantes rénales. Son extrapolation à la population générale est discutée."},
@@ -109,7 +109,7 @@ fin:"Financement public.",cont:"L'acide citrique est présent naturellement dans
 quoi:"Conservateurs antifongiques, parmi les plus utilisés dans les produits de boulangerie, fromages et boissons.",
 assoc:"Cancer global supérieur de 14 % et cancer du sein de 26 % (105 260 adultes). Également associés au diabète de type 2 et à l'hypertension, d'après des publications de 2026 dont les chiffres proviennent de communiqués et restent à vérifier sur les articles.",
 pourquoi:"Signal à confirmer, bien que cohérent sur trois pathologies : les résultats sont très récents, viennent tous de la même cohorte et n'ont pas encore été répliqués ailleurs.",
-fin:"Financement public.",
+fin:"Financement non vérifié : les chiffres proviennent d'un communiqué et l'article n'a pas été consulté.",
 cont:"L'agence allemande d'évaluation des risques a critiqué en mars 2026 l'étude sur les conservateurs, notamment pour la multiplication des tests statistiques, et ne voit pas de raison de modifier l'évaluation de l'EFSA."},
 
 {k:["e220","e221","e222","e223","e224","e226","e227","e228","sulfite","sulfites","metabisulfite","anhydride sulfureux","dioxyde de soufre"],nom:"Sulfites (E220 à E228)",fam:"Conservateur",niv:3,
@@ -159,9 +159,9 @@ fin:"Financement public.",cont:"Présent naturellement dans les agrumes, sans ef
 
 {k:["e621","e622","e623","e624","e625","glutamate","glutamate monosodique"],nom:"Glutamates (E621 à E625)",fam:"Exhausteur de goût",niv:3,
 quoi:"Exhausteurs de goût qui renforcent la saveur salée et donnent la sensation d'umami.",
-assoc:"Maladie coronarienne : hausse d'environ 5 % par tranche de 200 mg par jour de glutamate ajouté, d'après une publication de 2026 dont je n'ai pas pu vérifier les chiffres sur l'article. Une étude britannique indépendante trouve une association du groupe des exhausteurs avec la mortalité, mais à la limite de la signification.",
-pourquoi:"Signal à confirmer, et à relativiser : le glutamate naturellement présent dans les aliments donne un signal plus fort que l'additif, ce qui rend l'interprétation confuse. L'EFSA le classe toutefois parmi les additifs à risque élevé de surexposition.",
-fin:"Financement public.",
+assoc:"Maladie coronarienne : hausse d'environ 5 % par tranche de 200 mg par jour de glutamate ajouté, d'après une publication de 2026 dont les chiffres n'ont pas pu être vérifiés sur l'article. Une étude britannique indépendante trouve une association du groupe des exhausteurs avec la mortalité, mais à la limite de la signification.",
+pourquoi:"Signal à confirmer, et à relativiser : le glutamate naturellement présent dans les aliments donne un signal plus fort que l'additif, ce qui rend l'interprétation confuse. ",
+fin:"Financement non vérifié : les chiffres proviennent d'un communiqué et l'article n'a pas été consulté.",
 cont:"Le glutamate a fait l'objet de décennies de rumeurs infondées, dites syndrome du restaurant chinois, démenties par les essais contrôlés. Prudence particulière sur ce sujet."},
 
 {k:["e150a","e150b","e150c","e150d","caramel","colorant caramel"],ec:["e150d"],nom:"Caramels colorants (E150a à E150d)",fam:"Colorant",niv:3,
@@ -218,10 +218,10 @@ assoc:"Aucune association retrouvée avec la mortalité dans la cohorte britanni
 pourquoi:"Signal à confirmer, et actuellement sans aucun résultat défavorable. Ces ingrédients indiquent un produit formulé industriellement, rien de plus à ce stade.",
 fin:"Financement public.",cont:"Le gluten ajouté, en particulier, ne pose de problème qu'aux personnes cœliaques ou sensibles, ce qui est une question distincte."},
 
-{k:["huile hydrogenee","graisse hydrogenee","huile partiellement hydrogenee","interesterifiee","matiere grasse hydrogenee"],nom:"Huiles hydrogénées ou interestérifiées",niv:2,
+{k:["huile hydrogenee","graisse hydrogenee","huile partiellement hydrogenee","interesterifiee","matiere grasse hydrogenee"],nom:"Huiles hydrogénées ou interestérifiées",niv:1,
 quoi:"Graisses dont la structure chimique a été modifiée pour les rendre solides ou stables. Marqueur d'ultra-transformation classique.",
 assoc:"Les acides gras trans issus de l'hydrogénation partielle sont associés au diabète de type 2 et aux maladies cardiovasculaires, et font l'objet d'un consensus international ancien.",
-pourquoi:"Convergent, et c'est le marqueur non additif le mieux établi : l'Organisation mondiale de la santé demande l'élimination des acides gras trans industriels, et plusieurs pays les ont interdits. L'hydrogénation complète ne produit cependant pas de trans.",
+pourquoi:"Établi, et c'est le marqueur le mieux documenté de cette base : l'Organisation mondiale de la santé demande l'élimination des acides gras trans industriels, le mécanisme sur les lipides sanguins est identifié, et plusieurs pays les ont interdits. Une réserve importante en découle : l'Union limitant leur teneur depuis 2021, la mention hydrogénée sur une étiquette récente désigne le plus souvent une huile totalement hydrogénée, qui ne produit pas de trans. Le niveau porte sur la substance, pas sur ce que l'étiquette garantit.",
 fin:"Consensus international, travaux multiples et indépendants.",
 cont:"La réglementation européenne limite les trans depuis 2021, si bien que la mention hydrogénée sur une étiquette récente désigne le plus souvent une huile totalement hydrogénée, moins problématique."},
 
