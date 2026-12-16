@@ -521,17 +521,22 @@ function brancherProduit(p){
 }
 
 const CACHES=[".b-fich",".b-lab",".b-ori",".b-eco",".b-fia","details.plus"];
+const MODE_AIDE={
+  rapide:"L'essentiel seulement : repères nutritionnels, additifs et alternatives.",
+  complet:"Tout : fiches détaillées, niveaux de preuve, sources, labels, origine et empreinte."
+};
 function appliquerMode(){
   let m="rapide";
   try{m=localStorage.getItem("ethiket-mode")||"rapide"}catch(e){}
+  if(m!=="complet")m="rapide";
   document.body.dataset.mode=m;
-  const t=document.getElementById("btmode");
-  if(t)t.textContent=m==="rapide"?"Tout afficher":"Vue rapide";
+  const r=document.querySelector('input[name="mode"][value="'+m+'"]');
+  if(r)r.checked=true;
+  const h=document.getElementById("segh");
+  if(h)h.textContent=MODE_AIDE[m];
 }
-function basculerMode(){
-  let m="rapide";
-  try{m=localStorage.getItem("ethiket-mode")||"rapide"}catch(e){}
-  const nv=m==="rapide"?"complet":"rapide";
+function choisirMode(v){
+  const nv=v==="complet"?"complet":"rapide";
   try{localStorage.setItem("ethiket-mode",nv)}catch(e){}
   appliquerMode();
 }
@@ -550,7 +555,8 @@ $("going").addEventListener("click",()=>{
   clearSay();rendreTexte(v);
 });
 $("code").addEventListener("keydown",e=>{if(e.key==="Enter")$("gocode").click()});
-document.getElementById("btmode").addEventListener("click",basculerMode);
+document.querySelectorAll('input[name="mode"]').forEach(r=>
+  r.addEventListener("change",()=>choisirMode(r.value)));
 appliquerMode();majPanier();
 window.addEventListener("pagehide",stopScan);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stopScan()});
