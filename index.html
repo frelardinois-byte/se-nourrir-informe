@@ -118,6 +118,27 @@ details.plus[open]>summary::before{content:"\2212"}
 details.plus .dc{font-size:14.5px;color:var(--ink2);line-height:1.6;padding:2px 0 6px}
 details.plus .dc p{margin:0 0 10px}
 details.plus .dc p:last-child{margin-bottom:0}
+
+.accr{font-size:18px;line-height:1.4;font-weight:500;margin:4px 0 14px;color:var(--ink)}
+#moderow{margin-bottom:14px}
+body[data-mode="rapide"] #res .b-fich,body[data-mode="rapide"] #res .b-lab,body[data-mode="rapide"] #res .b-ori,body[data-mode="rapide"] #res .b-eco,body[data-mode="rapide"] #res .b-fia,body[data-mode="rapide"] #res details.plus{display:none}
+.b-prix h2{background:var(--oliv)}
+.b-alt2 h2{background:var(--terr)}
+.b-pan h2{background:var(--briq)}
+.b-pan2{padding:14px 16px}
+.prixrow{display:flex;align-items:center;gap:10px;padding-bottom:4px}
+.prixrow label{font-size:15px;color:var(--ink2);white-space:nowrap}
+.prixrow input{flex:1;min-width:0}
+.prixrow span{font-size:17px;color:var(--ink2)}
+.altl{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:13px 0}
+.altn{flex:1;font-size:15.5px;line-height:1.35}
+.altb{color:var(--ink3);font-size:13.5px}
+.altg{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:600;color:#fff;flex:none}
+.panl{display:flex;flex-wrap:wrap;gap:7px;padding-bottom:14px}
+.pani{font-size:13.5px;border:1px solid var(--line);border-radius:999px;padding:5px 11px;color:var(--ink2)}
+.pani.n4{border-color:var(--briq);color:var(--briq)}
+.vfd{font-size:12.5px;color:var(--ink3);margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.vfd a{color:var(--ink3)}
 .ech span{position:absolute;transform:translateX(-50%);font-size:11.5px;color:var(--ink3);white-space:nowrap}
 .nut:last-of-type{padding-bottom:16px}
 .nd{width:13px;height:13px;border-radius:50%;flex:none}
@@ -175,6 +196,8 @@ details.plus .dc p:last-child{margin-bottom:0}
 <p class="st" id="st"></p>
 </section>
 
+<div class="brow" id="moderow"><button class="b2" id="btmode" style="flex:1">Tout afficher</button></div>
+<div id="panier"></div>
 <div id="res"></div>
 
 <section class="garde">
@@ -192,7 +215,7 @@ details.plus .dc p:last-child{margin-bottom:0}
 </div></details>
 </section>
 
-<p class="cr"><a href="https://github.com/frelardinois-byte/se-nourrir-informe/blob/main/CHARTE.md">Charte éditoriale</a> &nbsp;·&nbsp; données produits <a href="https://world.openfoodfacts.org">Open Food Facts</a>, licence ODbL &nbsp;·&nbsp; Nutri-Score et groupe NOVA calculés par Open Food Facts &nbsp;·&nbsp; fiches de preuve propres à Ethiket</p>
+<p class="cr"><a href="https://github.com/frelardinois-byte/se-nourrir-informe/blob/main/CHARTE.md">Charte éditoriale</a> &nbsp;·&nbsp; données produits <a href="https://world.openfoodfacts.org">Open Food Facts</a>, licence ODbL &nbsp;·&nbsp; Nutri-Score et groupe NOVA calculés par Open Food Facts &nbsp;·&nbsp; fiches de preuve propres à Ethiket &nbsp;·&nbsp; <a href="https://github.com/frelardinois-byte/se-nourrir-informe/issues/new">signaler une erreur</a></p>
 
 </div>
 <script src="vendor/barcode-polyfill.js"></script>

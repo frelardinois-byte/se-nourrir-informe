@@ -12,6 +12,9 @@ function analyse(raw){
   return out
 }
 
+const DATE_VERIF="15 décembre 2026";
+const LIEN_ERREUR="https://github.com/frelardinois-byte/se-nourrir-informe/issues/new";
+function pied_fiche(){return '<p class="vfd">Vérifié le '+DATE_VERIF+' &middot; <a href="'+LIEN_ERREUR+'">signaler une erreur</a></p>'}
 const NIV={1:{t:"Établi",c:"n1",d:"reconnu par une autorité publique"},2:{t:"Convergent",c:"n2",d:"plusieurs types de preuves concordent"},3:{t:"Signal à confirmer",c:"n3",d:"une seule étude ou données précliniques"}};
 
 function plus(t,c){return '<details class="plus"><summary>'+t+'</summary><div class="dc">'+c+"</div></details>"}
@@ -31,5 +34,6 @@ function fiche(o,i){
     <h4>Pourquoi ce niveau</h4><p>${esc(o.pourquoi)}</p>
     <h4>Qui a financé l'étude</h4><p>${esc(o.fin)}</p>
     <h4>Ce qui est contesté</h4><p>${esc(o.cont)}</p>
+    ${pied_fiche()}
   </div></article>`
 }

@@ -70,6 +70,7 @@ async function lookup(code){
   }
   clearSay();
   rendreProduit(p);
+  brancherProduit(p);
 }
 
 function texteIng(p){
@@ -152,6 +153,7 @@ function ficheLabel(o,i){
     ${o.limites?`<h4>Limites connues</h4><p>${esc(o.limites)}</p>`:""}
     <h4>Qui contrôle</h4><p>${esc(o.org)}</p>
     <h4>Portée</h4><p>${esc(o.perimetre)}</p>
+    ${pied_fiche()}
   </div></article>`;
 }
 
@@ -182,7 +184,7 @@ const AMBIGUS=[
  texte:"Cette mention ne permet pas de savoir si le produit vient du Maroc ou du Sahara occidental. Depuis l'arrêt de la Cour de justice du 4 octobre 2024, les produits récoltés au Sahara occidental doivent porter la mention de ce seul territoire, mais cette obligation n'est pas toujours respectée."}
 ];
 
-const MYTHE729=`<article class="f flab"><button class="fh" aria-expanded="false"><span class="ft"><span class="fn">Le code-barres ne dit rien de l'origine</span><span class="fl">idée reçue très répandue</span></span><span class="fc" aria-hidden="true">+</span></button><div class="fb" hidden><p>On lit souvent qu'un code-barres commençant par 729 signale un produit israélien, et qu'on pourrait ainsi repérer les produits des colonies. C'est faux, et doublement.</p><p>GS1, l'organisme qui attribue ces numéros, écrit expressément que ses préfixes n'identifient pas le pays d'origine d'un produit : un préfixe désigne l'organisation qui a attribué le numéro, c'est-à-dire le pays où l'entreprise s'est enregistrée. Une entreprise enregistrée en Israël peut faire fabriquer ailleurs, et le code restera en 729.</p><p>L'inverse compte encore davantage ici. Un produit cultivé dans une colonie et exporté vers l'Europe est le plus souvent revendu sous la marque d'un importateur ou d'une enseigne européenne : il portera alors un préfixe belge, français ou allemand, et aucun 729. Enfin, le préfixe 729 ne distingue en rien Israël dans ses frontières reconnues des territoires occupés, puisqu'il est unique pour toutes les entreprises enregistrées sur place.</p><p>Une application qui conclurait à une origine à partir d'un préfixe se tromperait donc dans les deux sens. Ethiket ne le fait pas.</p></div></article>`;
+const MYTHE729=`<article class="f flab"><button class="fh" aria-expanded="false"><span class="ft"><span class="fn">Le code-barres ne dit rien de l'origine</span><span class="fl">idée reçue très répandue</span></span><span class="fc" aria-hidden="true">+</span></button><div class="fb" hidden><p>On lit souvent qu'un code-barres commençant par 729 signale un produit israélien, et qu'on pourrait ainsi repérer les produits des colonies. C'est faux, et doublement.</p><p>GS1, l'organisme qui attribue ces numéros, écrit expressément que ses préfixes n'identifient pas le pays d'origine d'un produit : un préfixe désigne l'organisation qui a attribué le numéro, c'est-à-dire le pays où l'entreprise s'est enregistrée. Une entreprise enregistrée en Israël peut faire fabriquer ailleurs, et le code restera en 729.</p><p>L'inverse compte encore davantage ici. Un produit cultivé dans une colonie et exporté vers l'Europe est le plus souvent revendu sous la marque d'un importateur ou d'une enseigne européenne : il portera alors un préfixe belge, français ou allemand, et aucun 729. Enfin, le préfixe 729 ne distingue en rien Israël dans ses frontières reconnues des territoires occupés, puisqu'il est unique pour toutes les entreprises enregistrées sur place.</p><p>Une application qui conclurait à une origine à partir d'un préfixe se tromperait donc dans les deux sens. Ethiket ne le fait pas.</p>`+pied_fiche()+`</div></article>`;
 
 function blocOrigine(p){
   const brut=[p.origins,p.manufacturing_places].filter(Boolean).join(" ")+" "+(p.origins_tags||[]).join(" ");
@@ -207,6 +209,107 @@ function blocOrigine(p){
   }
   h+=MYTHE729;
   return h+"</section>";
+}
+
+
+/* ---------- phrase d'accroche : uniquement des faits deja affiches ---------- */
+function accroche(p,r,S){
+  const N=p.nutriments||{},forts=[],
+    f=(v,s,mot)=>{if(v!=null&&!isNaN(v)&&s&&v>s[1])forts.push(mot)};
+  f(nb(N.sugars_100g),S.sug,"très sucré");
+  f(nb(N.fat_100g),S.fat,"très gras");
+  f(nb(N.salt_100g),S.sel,"très salé");
+  const tous=[...r.add,...r.mar],n=tous.length;
+  let a="";
+  if(forts.length)a=forts.join(", ").replace(/, ([^,]*)$/," et $1");
+  if(p.nova_group==4||n)a+=(a?". ":"")+"Ultra-transformé"+(n?", "+n+" marqueur"+(n>1?"s":""):"");
+  else if(p.nova_group==1)a+=(a?". ":"")+"Peu ou pas transformé";
+  else if(p.nova_group==3)a+=(a?". ":"")+"Transformé";
+  if(!a)a="Rien de signalé par les données disponibles";
+  return a.charAt(0).toUpperCase()+a.slice(1)+".";
+}
+
+/* ---------- prix saisi a la main ---------- */
+function qteGrammes(q){
+  if(!q)return null;
+  const t=norm(q).replace(",",".");
+  let m=t.match(/([\d.]+)\s*(kg|l|cl|ml|g|cc)\b/);
+  if(!m)return null;
+  const v=parseFloat(m[1]);
+  if(isNaN(v))return null;
+  return {kg:v*1000,l:v*1000,cl:v*10,ml:v,g:v,cc:v*10}[m[2]]||null;
+}
+function blocPrix(p){
+  const g=qteGrammes(p.quantity),kcal=nb((p.nutriments||{})["energy-kcal_100g"]);
+  return '<section class="bloc b-prix"><h2>Ce que ça coûte vraiment</h2>'
+   +'<div class="prixrow"><label for="px">Prix payé</label><input type="text" id="px" inputmode="decimal" placeholder="2,49" data-g="'+(g||"")+'" data-k="'+(kcal||"")+'"><span>€</span></div>'
+   +'<p class="muted" id="pxres">'+(g?"Quantité connue : "+Math.round(g)+" g ou ml.":"La quantité n'est pas connue pour ce produit : seul le prix brut pourra s'afficher.")+"</p>"
+   +plus("Pourquoi le coût pour 100 calories","<p>Comparer deux produits au kilo ne dit pas grand-chose : une salade et des biscuits ne se remplacent pas. Le coût pour 100 kilocalories compare ce que coûte réellement l'énergie que l'on achète.</p><p>C'est souvent là qu'apparaît le piège : les aliments ultra-transformés sont fréquemment les moins chers à la calorie. Cette application préfère montrer cet arbitrage plutôt que de conseiller un produit que tout le monde ne peut pas s'offrir.</p>")
+   +"</section>";
+}
+function calcPrix(){
+  const i=document.getElementById("px");if(!i)return;
+  const v=parseFloat(i.value.replace(",",".")),g=parseFloat(i.dataset.g),k=parseFloat(i.dataset.k),out=document.getElementById("pxres");
+  if(isNaN(v)||v<=0){out.textContent=g?"Quantité connue : "+Math.round(g)+" g ou ml.":"La quantité n'est pas connue pour ce produit.";return}
+  if(isNaN(g)){out.textContent="Prix saisi : "+num(v)+" €. La quantité n'étant pas connue, le coût rapporté ne peut pas être calculé.";return}
+  let t="Soit "+num(v*100/g)+" € pour 100 g";
+  if(!isNaN(k)&&k>0)t+=", et "+num(v*100/(g*k/100))+" € pour 100 kcal";
+  out.textContent=t+".";
+}
+
+/* ---------- alternatives du meme rayon ---------- */
+const ORDRE={a:1,b:2,c:3,d:4,e:5};
+async function alternatives(p){
+  const cats=(p.categories_tags||[]).filter(c=>c.startsWith("en:"));
+  if(!cats.length)return "";
+  const cat=cats[cats.length-1],
+    ns=ORDRE[(p.nutriscore_grade||"").toLowerCase()]||9,
+    nAdd=(p.additives_tags||[]).length;
+  let d;
+  try{
+    const r=await fetch("https://world.openfoodfacts.org/api/v2/search?categories_tags="+encodeURIComponent(cat)
+      +"&fields=code,product_name,product_name_fr,brands,nutriscore_grade,nova_group,additives_n&page_size=40&sort_by=popularity_key",
+      {headers:{Accept:"application/json"}});
+    d=await r.json();
+  }catch(e){return ""}
+  const lot=(d&&d.products||[])
+    .filter(x=>x.code!==p.code&&x.nutriscore_grade&&(ORDRE[x.nutriscore_grade]||9)<ns)
+    .filter(x=>x.additives_n==null||x.additives_n<=nAdd)
+    .sort((a,b)=>(ORDRE[a.nutriscore_grade]||9)-(ORDRE[b.nutriscore_grade]||9)||(a.additives_n||0)-(b.additives_n||0))
+    .slice(0,3);
+  if(!lot.length)return "";
+  let h='<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">Produits de la même catégorie, meilleur Nutri-Score et pas plus d\'additifs. L\'application ne connaît pas les prix : vérifie-les sur place.</p>';
+  for(const x of lot){
+    const nom=x.product_name_fr||x.product_name||"Produit sans nom";
+    h+='<div class="altl"><span class="altn">'+esc(nom)+(x.brands?' <span class="altb">'+esc(String(x.brands).split(",")[0])+"</span>":"")
+     +'</span><span class="altg" style="background:'+(NSCOL[x.nutriscore_grade]||"var(--line)")+(x.nutriscore_grade==="c"?";color:#1a1a1a":"")+'">'+x.nutriscore_grade.toUpperCase()+"</span></div>";
+  }
+  return h+"</section>";
+}
+
+/* ---------- panier ---------- */
+function panierLire(){try{return JSON.parse(localStorage.getItem("ethiket-panier")||"[]")}catch(e){return[]}}
+function panierEcrire(a){try{localStorage.setItem("ethiket-panier",JSON.stringify(a.slice(-40)))}catch(e){}}
+function panierAjouter(p){
+  const a=panierLire();
+  if(a.some(x=>x.code===p.code))return;
+  a.push({code:p.code,nom:(p.product_name_fr||p.product_name||"Produit"),nova:p.nova_group||null});
+  panierEcrire(a);majPanier();
+}
+function majPanier(){
+  const a=panierLire(),el=document.getElementById("panier");if(!el)return;
+  if(!a.length){el.innerHTML="";return}
+  const n4=a.filter(x=>x.nova===4).length,connus=a.filter(x=>x.nova).length,
+        pct=connus?Math.round(100*n4/connus):null;
+  let h='<section class="bloc b-pan"><h2>Ce que tu as scanné</h2>';
+  if(pct!==null)h+='<p class="gr">'+pct+" % d'ultra-transformés</p><p class=\"muted\">Sur "+connus+" produit"+(connus>1?"s":"")+" dont le classement est connu, "+n4+" relève"+(n4>1?"nt":"")+" du groupe NOVA 4.</p>";
+  h+=plus("Pourquoi ce chiffre compte plus que les autres","<p>Toutes les études citées par cette application mesurent la part d'aliments ultra-transformés dans une alimentation entière, sur plusieurs années. Aucune ne mesure le danger d'un paquet isolé.</p><p>Ce pourcentage est donc la seule donnée de l'application qui parle de la même chose que la science. Il reste approximatif : il compte des produits, pas des quantités réellement consommées.</p>");
+  h+='<div class="panl">'+a.slice().reverse().map(x=>'<span class="pani'+(x.nova===4?" n4":"")+'">'+esc(x.nom)+"</span>").join("")+"</div>";
+  h+='<div class="brow"><button class="b2" id="vider" style="flex:1">Vider</button></div></section>';
+  el.innerHTML=h;
+  const v=document.getElementById("vider");
+  if(v)v.addEventListener("click",()=>{panierEcrire([]);majPanier()});
+  el.querySelectorAll("details.plus").forEach(()=>{});
 }
 
 function blocLabels(p){
@@ -268,8 +371,10 @@ function rendreProduit(p){
   h+='<section class="bloc prod b-prod"><h2>'+esc(nom)+"</h2>";
   const mk=[p.brands,p.quantity].filter(Boolean).join(" · ");
   if(mk)h+='<p class="mk">'+esc(mk)+"</p>";
+  h+='<p class="accr">'+esc(accroche(p,r,estBoisson(p)?SEUILS.boisson:SEUILS.solide))+"</p>";
   h+="</section>";
   h+=blocNutrition(p);
+  h+=blocPrix(p);
 
   if(sansIng){
     h+='<section class="bloc b-fia"><h2>Liste d\'ingrédients absente</h2><p class="muted">Open Food Facts ne connaît pas encore la liste d\'ingrédients de ce produit, donc aucun additif ne peut être repéré. Ce n\'est pas un bon signe de qualité, seulement une fiche incomplète. Recopie la liste à la main, ou photographie l\'étiquette dans l\'application Open Food Facts pour compléter la base.</p></section>';
@@ -284,6 +389,8 @@ function rendreProduit(p){
     r.mel.forEach((m,j)=>{h+=fiche(m,"m"+j)});
     h+="</section>";
   }
+  h+='<div id="alts"></div>';
+  h+='<section class="bloc b-pan2"><div class="brow"><button class="b2" id="addpan" style="flex:1">Ajouter au panier</button></div></section>';
   if(n)h+=liste(tous);
   h+=blocOrigine(p);
   h+=blocLabels(p);
@@ -340,6 +447,33 @@ function poser(h){
     });
   });
   el.scrollIntoView({behavior:"smooth",block:"start"});
+  const px=document.getElementById("px");
+  if(px){px.addEventListener("input",calcPrix)}
+  appliquerMode();
+}
+
+let PRODUIT=null;
+function brancherProduit(p){
+  PRODUIT=p;
+  const b=document.getElementById("addpan");
+  if(b)b.addEventListener("click",()=>{panierAjouter(p);b.textContent="Ajouté au panier";b.disabled=true});
+  alternatives(p).then(html=>{const z=document.getElementById("alts");if(z&&html){z.innerHTML=html;appliquerMode()}});
+}
+
+const CACHES=[".b-fich",".b-lab",".b-ori",".b-eco",".b-fia","details.plus"];
+function appliquerMode(){
+  let m="rapide";
+  try{m=localStorage.getItem("ethiket-mode")||"rapide"}catch(e){}
+  document.body.dataset.mode=m;
+  const t=document.getElementById("btmode");
+  if(t)t.textContent=m==="rapide"?"Tout afficher":"Vue rapide";
+}
+function basculerMode(){
+  let m="rapide";
+  try{m=localStorage.getItem("ethiket-mode")||"rapide"}catch(e){}
+  const nv=m==="rapide"?"complet":"rapide";
+  try{localStorage.setItem("ethiket-mode",nv)}catch(e){}
+  appliquerMode();
 }
 
 $("scan").addEventListener("click",startScan);
@@ -356,5 +490,7 @@ $("going").addEventListener("click",()=>{
   clearSay();rendreTexte(v);
 });
 $("code").addEventListener("keydown",e=>{if(e.key==="Enter")$("gocode").click()});
+document.getElementById("btmode").addEventListener("click",basculerMode);
+appliquerMode();majPanier();
 window.addEventListener("pagehide",stopScan);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stopScan()});
