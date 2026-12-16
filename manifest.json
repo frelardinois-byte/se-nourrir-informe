@@ -5,5 +5,25 @@
   "display": "standalone",
   "background_color": "#e9cfb2",
   "theme_color": "#e9cfb2",
-  "description": "Ethiket — analyse d'étiquettes alimentaires : additifs, marqueurs d'ultra-transformation et niveau de preuve de chacun."
+  "description": "Ethiket — analyse d'étiquettes alimentaires : additifs, marqueurs d'ultra-transformation et niveau de preuve de chacun.",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-masque-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
 }
