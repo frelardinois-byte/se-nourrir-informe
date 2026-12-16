@@ -55,6 +55,7 @@ function stopScan(){
 const CHAMPS=["code","product_name","product_name_fr","brands","quantity","nutriscore_grade","nova_group","additives_tags","ingredients_text","ingredients_text_fr","labels_tags","ingredients_analysis_tags","ecoscore_grade","ecoscore_score","completeness","nutriments","categories_tags","image_front_small_url","image_small_url","origins","origins_tags","manufacturing_places","countries_tags","nutrition_grades"].join(",");
 
 async function lookup(code){
+  ENQ_REP=null;
   say("Recherche du produit "+code+"…");
   let d;
   try{
@@ -65,8 +66,8 @@ async function lookup(code){
   }
   const p=d&&d.product;
   if(!p||d.status===0||d.status_verbose==="product not found"){
-    $("res").innerHTML="";
-    return say("Ce produit n'est pas encore dans Open Food Facts (code "+code+"). Tu peux saisir sa liste d'ingrédients à la main, et l'ajouter ensuite à la base.",true);
+    poser(blocAbsent(code));
+    return say("Ce produit n'est pas encore dans Open Food Facts.",true);
   }
   clearSay();
   rendreProduit(p);
@@ -537,7 +538,83 @@ function blocEntreprise(p){
   return h+"</section>";
 }
 
+/* ---- Mode enquête : répondre avant de voir.
+   Aucun score, aucun point : l'intérêt n'est pas d'avoir juste, mais de
+   voir où l'intuition a dérapé et ce qui l'a fait déraper. ---- */
+let ENQ_REP=null;
+function enqActif(){
+  try{return localStorage.getItem("ethiket-enquete")==="1"}catch(e){return false}
+}
+function enqBasculer(v){
+  try{localStorage.setItem("ethiket-enquete",v?"1":"0")}catch(e){}
+  const h=document.getElementById("enqh");
+  if(h)h.textContent=v?"À chaque scan, trois questions avant d'afficher le résultat."
+                     :"Le résultat s'affiche directement après le scan.";
+}
+const ENQ_Q=[
+ {id:"nova",t:"Ce produit est-il ultra-transformé ?",
+  o:[["oui","Oui"],["non","Non"]],
+  vrai:p=>Number(p.nova_group)===4?"oui":"non",
+  dire:p=>Number(p.nova_group)===4?"Oui, groupe NOVA 4.":(p.nova_group?"Non, groupe NOVA "+p.nova_group+".":"La base ne donne pas son groupe NOVA.")},
+ {id:"add",t:"Combien d'additifs y sont déclarés ?",
+  o:[["0","Aucun"],["1","Un à trois"],["3","Plus de trois"]],
+  vrai:p=>{const n=(p.additives_tags||[]).length;return n===0?"0":(n<=3?"1":"3")},
+  dire:p=>{const n=(p.additives_tags||[]).length;return n===0?"Aucun additif déclaré.":n+(n>1?" additifs déclarés.":" additif déclaré.")}},
+ {id:"ns",t:"Quel Nutri-Score lui donnerais-tu ?",
+  o:[["ab","A ou B"],["c","C"],["de","D ou E"]],
+  vrai:p=>{const g=(p.nutriscore_grade||"").toLowerCase();return "ab".indexOf(g)>=0&&g?"ab":(g==="c"?"c":(g?"de":""))},
+  dire:p=>{const g=(p.nutriscore_grade||"").toUpperCase();return g?"Nutri-Score "+g+".":"La base ne donne pas son Nutri-Score."}}
+];
+function blocEnquete(p){
+  const nom=p.product_name_fr||p.product_name||"Ce produit";
+  let h='<section class="bloc b-enq"><h2>Avant de regarder</h2>'
+    +'<p class="enqn">'+esc(nom)+(p.brands?' <span class="muted">'+esc(p.brands)+"</span>":"")+"</p>"
+    +"<p>Réponds d'abord. Le résultat s'affiche ensuite, et tu verras où ton intuition t'a mené.</p>";
+  ENQ_Q.forEach((q,i)=>{
+    h+='<div class="enqq"><p class="enqt">'+(i+1)+". "+esc(q.t)+"</p><div class=\"enqo\">"
+      +q.o.map(([v,l])=>'<label class="enql"><input type="radio" name="enq-'+q.id+'" value="'+v
+        +'"><span>'+esc(l)+"</span></label>").join("")+"</div></div>";
+  });
+  h+='<p class="cta"><button type="button" id="enqgo" class="b1">Voir le résultat</button></p>'
+    +'<p class="muted" id="enqerr" hidden>Réponds aux trois questions avant de continuer.</p>'
+    +"</section>";
+  return h;
+}
+function blocEnqueteBilan(p){
+  if(!ENQ_REP)return "";
+  let just=0;
+  const lignes=ENQ_Q.map(q=>{
+    const d=ENQ_REP[q.id],v=q.vrai(p),ok=(v!==""&&d===v);
+    if(ok)just++;
+    const lbl=(q.o.find(x=>x[0]===d)||["",""])[1];
+    return '<div class="enqb'+(ok?" ok":"")+'"><p class="enqt">'+esc(q.t)+"</p>"
+      +'<p class="muted">Ta réponse : '+esc(lbl)+"</p><p>"+esc(q.dire(p))+"</p></div>";
+  }).join("");
+  const mot = just===3
+    ? "Les trois fois, ton intuition a vu juste. La question utile devient alors : sur quoi s'appuyait-elle, et marcherait-elle encore sur un produit conçu pour tromper l'œil ?"
+    : (just===0
+      ? "Les trois fois, l'écart est net. Reviens sur l'emballage : qu'est-ce qui t'a orienté ? La couleur, un mot, une marque connue, le prix ?"
+      : "Là où l'écart apparaît, cherche ce qui t'a orienté : la couleur de l'emballage, une mention mise en avant, une marque familière. C'est l'écart qui instruit, pas le reste.");
+  return '<section class="bloc b-enq"><h2>Ton intuition, et ce que dit la base</h2>'+lignes
+    +"<p>"+esc(mot)+"</p></section>";
+}
+
 function rendreProduit(p){
+  if(enqActif()&&!ENQ_REP){
+    poser(blocEnquete(p));
+    const g=document.getElementById("enqgo");
+    if(g)g.addEventListener("click",()=>{
+      const r={};
+      for(const q of ENQ_Q){
+        const c=document.querySelector('input[name="enq-'+q.id+'"]:checked');
+        if(!c){const e=document.getElementById("enqerr");if(e)e.hidden=false;return}
+        r[q.id]=c.value;
+      }
+      ENQ_REP=r;
+      rendreProduit(p);brancherProduit(p);
+    });
+    return;
+  }
   const nom=p.product_name_fr||p.product_name||"Produit sans nom",
         r=analyse(texteIng(p)),
         tous=[...r.add,...r.mar].sort((a,b)=>a.niv-b.niv),
@@ -545,7 +622,7 @@ function rendreProduit(p){
         ns=(p.nutriscore_grade||"").toLowerCase(),
         nova=p.nova_group,
         sansIng=!(p.ingredients_text_fr||p.ingredients_text);
-  let h="";
+  let h=blocEnqueteBilan(p);
 
   const img=p.image_front_small_url||p.image_small_url||"";
   h+='<section class="bloc prod b-prod"><h2>'+esc(nom)+"</h2>";
@@ -610,14 +687,49 @@ function liste(tous){
   tous.forEach((o,j)=>{h+=fiche(o,j)});
   return h+"</section>";
 }
+/* ---- Contribuer à Open Food Facts : la base n'existe que parce que des
+   gens la remplissent. Quand une fiche manque ou est incomplète, nous
+   disons ce qui manque et où le mettre. ---- */
+const OFF="https://world.openfoodfacts.org";
+const OFF_QUOI="Open Food Facts est une base de données alimentaire libre, alimentée par celles et ceux qui l'utilisent. Personne n'y est payé pour saisir les produits : chaque fiche a été créée par quelqu'un qui a photographié un emballage. C'est pourquoi des produits manquent, et pourquoi d'autres sont incomplets. Les données sont publiées sous une licence libre, réutilisables par n'importe qui, y compris par cette application.";
+const OFF_COMMENT="Depuis un téléphone, l'application Open Food Facts permet de photographier la face avant, la liste des ingrédients et le tableau nutritionnel. Le reste est reconnu automatiquement. Compter deux minutes pour un produit neuf. La correction d'une fiche existante se fait de la même manière.";
+
+function blocAbsent(code){
+  const c=esc(String(code));
+  return '<section class="bloc b-contrib"><h2>Ce produit manque à la base</h2>'
+    +"<p>Open Food Facts ne connaît pas encore le code "+c+". Ce n'est pas un défaut du produit : c'est que personne ne l'a encore saisi.</p>"
+    +'<p>Deux options. Tu peux analyser le produit tout de suite en recopiant sa liste d\'ingrédients, par le bouton « Saisir les ingrédients ». Ou tu peux l\'ajouter à la base, et il deviendra consultable pour tout le monde, ici comme ailleurs.</p>'
+    +'<p class="cta"><a href="'+OFF+'/cgi/product.pl?type=add&code='+encodeURIComponent(code)+'" rel="noopener">Ajouter ce produit à Open Food Facts</a></p>'
+    +plus("Qu'est-ce qu'Open Food Facts","<p>"+esc(OFF_QUOI)+"</p><p>"+esc(OFF_COMMENT)+"</p>")
+    +"</section>";
+}
+function manquesDe(p){
+  const m=[];
+  if(!(p.ingredients_text_fr||p.ingredients_text))m.push("la liste des ingrédients");
+  const n=p.nutriments||{};
+  if(n["energy-kcal_100g"]==null&&n.energy_100g==null)m.push("le tableau nutritionnel");
+  if(!(p.categories_tags||[]).length)m.push("la catégorie");
+  if(!(p.origins||(p.origins_tags||[]).length))m.push("l'origine");
+  if(!(p.image_front_small_url||p.image_small_url))m.push("la photo");
+  return m;
+}
+function blocContribuer(p){
+  const c=Math.round((p.completeness||0)*100),m=manquesDe(p);
+  if(c>=90&&!m.length)return "";
+  let h='<section class="bloc b-contrib"><h2>Cette fiche est incomplète</h2>';
+  h+="<p>Fiche Open Food Facts complétée à "+c+" %"
+    +(m.length?", il y manque "+esc(m.length===1?m[0]:m.slice(0,-1).join(", ")+" et "+m[m.length-1]):"")+".</p>";
+  h+="<p>Une fiche incomplète peut masquer des ingrédients, donc des additifs. Vérifie sur l'emballage avant de conclure quoi que ce soit.</p>";
+  if(m.length)h+="<p>Si tu as le produit en main, tu peux combler ce qui manque : la correction profite à tous ceux qui le scanneront ensuite.</p>";
+  if(p.code)h+='<p class="cta"><a href="'+OFF+'/cgi/product.pl?type=edit&code='+encodeURIComponent(p.code)+'" rel="noopener">Compléter cette fiche</a></p>'
+    +'<p class="muted"><a href="'+OFF+'/product/'+esc(p.code)+'" rel="noopener">Voir la fiche sur Open Food Facts</a></p>';
+  h+=plus("Qu'est-ce qu'Open Food Facts","<p>"+esc(OFF_QUOI)+"</p><p>"+esc(OFF_COMMENT)+"</p>");
+  return h+"</section>";
+}
+
 function pied(p){
   let h='<section class="bloc alt b-alt"><h2>Le réflexe utile</h2><p>Dans une même catégorie, choisis le meilleur Nutri-Score et la liste d\'ingrédients la plus courte.</p></section>';
-  if(p){
-    const c=Math.round((p.completeness||0)*100);
-    h+='<section class="bloc b-fia"><h2>Fiabilité de la fiche</h2><p class="muted">Fiche Open Food Facts complétée à '+c+" %. Une fiche incomplète peut masquer des ingrédients. Vérifie sur l'emballage avant de conclure.</p>";
-    if(p.code)h+='<p class="muted"><a href="https://world.openfoodfacts.org/product/'+esc(p.code)+'">Voir ou corriger cette fiche sur Open Food Facts</a></p>';
-    h+="</section>";
-  }
+  if(p)h+=blocContribuer(p);
   return h;
 }
 function poser(h){
@@ -698,6 +810,14 @@ $("going").addEventListener("click",()=>{
   clearSay();rendreTexte(v);
 });
 $("code").addEventListener("keydown",e=>{if(e.key==="Enter")$("gocode").click()});
+(function(){
+  const c=document.getElementById("enqchk");
+  if(!c)return;
+  c.checked=enqActif();
+  enqBasculer(c.checked);
+  c.addEventListener("change",()=>enqBasculer(c.checked));
+})();
+
 document.querySelectorAll('input[name="mode"]').forEach(r=>
   r.addEventListener("change",()=>choisirMode(r.value)));
 appliquerMode();majPanier();

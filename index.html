@@ -53,6 +53,32 @@ header .intent{font-size:14px;line-height:1.55;margin-top:11px;padding-top:11px;
 .segl input:focus-visible+span{outline:2px solid var(--briq);outline-offset:2px}
 @media(hover:hover){.segl input:not(:checked)+span:hover{background:var(--card)}}
 .segh{margin:8px 2px 0;font-size:13px;color:var(--ink3);line-height:1.45}
+.enqs{display:flex;align-items:flex-start;gap:11px;margin:13px 2px 0;cursor:pointer}
+.enqs input{position:absolute;opacity:0;width:0;height:0}
+.enqsw{flex:none;width:42px;height:25px;border-radius:13px;background:var(--line);position:relative;transition:background .15s;margin-top:1px}
+.enqsw::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:var(--card);transition:transform .15s}
+.enqs input:checked+.enqsw{background:var(--oliv)}
+.enqs input:checked+.enqsw::after{transform:translateX(17px)}
+.enqs input:focus-visible+.enqsw{outline:2px solid var(--briq);outline-offset:2px}
+.enqst{font-size:14.5px;color:var(--ink)}
+.enqsh{display:block;font-size:12.5px;color:var(--ink3);line-height:1.45}
+.enqn{font-size:18px;font-weight:600;margin:0 0 9px}
+.enqq{margin:17px 0 0}
+.enqt{margin:0 0 8px;font-size:15.5px;font-weight:500}
+.enqo{display:flex;flex-wrap:wrap;gap:8px}
+.enql{cursor:pointer}
+.enql input{position:absolute;opacity:0;width:0;height:0}
+.enql span{display:block;padding:10px 16px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;color:var(--ink2)}
+.enql input:checked+span{background:var(--bord);color:var(--cream);border-color:var(--bord)}
+.enql input:focus-visible+span{outline:2px solid var(--briq);outline-offset:2px}
+.b-enq .cta{margin:19px 0 0}
+#enqgo{width:100%;padding:14px;border:none;border-radius:11px;background:var(--briq);color:#fff;font-size:16px;font-weight:500;cursor:pointer}
+#enqgo:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.enqb{border-left:3px solid var(--line);padding-left:13px;margin:0 0 14px}
+.enqb.ok{border-left-color:var(--oliv)}
+.enqb p{margin:0 0 3px}
+.enqb .enqt{font-size:15px}
+
 
 .b2{flex:1;padding:13px 14px;border:none;border-radius:10px;background:var(--oliv);color:var(--cream);font-size:15px}
 #cam{display:none;margin-top:12px}
@@ -81,6 +107,12 @@ input:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
 .flab{border-left:6px solid var(--line)}
 .b-alt h2{background:var(--terr)}
 .b-fia h2{background:var(--sabl)}
+.b-contrib h2{background:var(--oliv)}
+.b-enq h2{background:var(--briq)}
+.b-contrib .cta{margin:14px 0 0}
+.b-contrib .cta a{display:inline-block;background:var(--oliv);color:var(--cream);text-decoration:none;font-size:15px;padding:11px 18px;border-radius:10px}
+.b-contrib .muted{margin-top:9px}
+
 .b-ent h2{background:var(--sabl)}
 .entg{font-size:21px;font-weight:600;margin:0}
 .entv{font-size:12.5px;color:var(--ink3);margin:4px 0 0;line-height:1.5}
@@ -270,6 +302,7 @@ body[data-mode="rapide"] #res .b-fich,body[data-mode="rapide"] #res .b-lab,body[
 <label class="segl"><input type="radio" name="mode" value="complet"><span>Tout afficher</span></label>
 </div>
 <p class="segh" id="segh">L'essentiel seulement : repères nutritionnels, additifs et alternatives.</p>
+<label class="enqs"><input type="checkbox" id="enqchk"><span class="enqsw" aria-hidden="true"></span><span class="enqst">Mode enquête <span class="enqsh" id="enqh">Le résultat s'affiche directement après le scan.</span></span></label>
 </div>
 <div id="panier"></div>
 <div id="res"></div>
