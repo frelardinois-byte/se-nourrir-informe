@@ -52,7 +52,7 @@ function stopScan(){
   $("vid").srcObject=null;$("cam").classList.remove("on");$("scan").textContent="Scanner un code-barres";
 }
 
-const CHAMPS=["code","product_name","product_name_fr","brands","quantity","nutriscore_grade","nova_group","additives_tags","ingredients_text","ingredients_text_fr","labels_tags","ingredients_analysis_tags","ecoscore_grade","ecoscore_score","completeness","nutriments","categories_tags","origins","manufacturing_places","nutrition_grades"].join(",");
+const CHAMPS=["code","product_name","product_name_fr","brands","quantity","nutriscore_grade","nova_group","additives_tags","ingredients_text","ingredients_text_fr","labels_tags","ingredients_analysis_tags","ecoscore_grade","ecoscore_score","completeness","nutriments","categories_tags","origins","origins_tags","manufacturing_places","countries_tags","nutrition_grades"].join(",");
 
 async function lookup(code){
   say("Recherche du produit "+code+"…");
@@ -147,6 +147,60 @@ function ficheLabel(o,i){
   </div></article>`;
 }
 
+
+const TERRITOIRES=[
+{cles:["cisjordanie","west bank","westbank","judee","samarie","judea","samaria","jerusalem-est","east jerusalem","golan","israeli settlement","colonie israelienne","psagot","maale","ariel"],
+ nom:"Cisjordanie, Jérusalem-Est ou plateau du Golan",
+ droit:"L'Union européenne ne reconnaît pas la souveraineté israélienne sur les territoires occupés depuis juin 1967. Depuis une communication de la Commission de novembre 2015, l'indication d'origine doit distinguer ces territoires, et la Cour de justice de l'Union européenne l'a confirmé le 12 novembre 2019 dans l'affaire Vignoble Psagot : la mention doit permettre au consommateur de savoir que le produit provient d'une colonie.",
+ regime:"obligation d'étiquetage distincte"},
+{cles:["sahara occidental","western sahara","dakhla","laayoune","el aaiun","boujdour"],
+ nom:"Sahara occidental",
+ droit:"La Cour de justice de l'Union européenne a jugé le 4 octobre 2024, dans l'affaire Confédération paysanne, que les melons et tomates cerises récoltés au Sahara occidental doivent mentionner comme pays d'origine le seul Sahara occidental, et non le Maroc. Le même jour, elle a confirmé l'annulation des décisions approuvant les accords agricole et de pêche entre l'Union et le Maroc, faute de consentement du peuple sahraoui.",
+ regime:"obligation d'étiquetage distincte"},
+{cles:["crimee","crimea","sebastopol","sevastopol"],
+ nom:"Crimée ou Sébastopol",
+ droit:"Le règlement européen 692/2014 du 23 juin 2014 interdit d'importer dans l'Union des marchandises originaires de Crimée ou de Sébastopol. Il ne s'agit donc pas d'une obligation d'étiquetage mais d'une interdiction : en principe, ces produits ne devraient pas se trouver en rayon.",
+ regime:"interdiction d'importation"},
+{cles:["donetsk","louhansk","lugansk","luhansk","zaporijjia","zaporizhzhia","kherson"],
+ nom:"Territoire ukrainien occupé",
+ droit:"Le règlement européen 2022/263, tel que modifié en octobre 2022, interdit d'importer des marchandises originaires des zones des oblasts de Donetsk, Louhansk, Zaporijjia et Kherson qui ne sont pas contrôlées par le gouvernement ukrainien. Le périmètre dépend du contrôle effectif au moment de l'importation.",
+ regime:"interdiction d'importation"}
+];
+
+const AMBIGUS=[
+{cles:["israel","israël"],pays:"Israël",terr:"la Cisjordanie ou le plateau du Golan",
+ texte:"Cette mention ne permet pas de savoir si le produit vient d'Israël dans ses frontières reconnues ou d'un territoire occupé. La Commission européenne considère depuis 2015 que la seule mention « Israël » est inappropriée pour les produits de Cisjordanie et du Golan. Une étude publiée en juin 2026, fondée sur l'analyse de plus de 30 000 documents d'exportation, estime que 19,2 % des envois agricoles israéliens vers l'Union viennent de Cisjordanie ou du Golan tout en étant étiquetés comme israéliens."},
+{cles:["maroc","morocco"],pays:"Maroc",terr:"le Sahara occidental",
+ texte:"Cette mention ne permet pas de savoir si le produit vient du Maroc ou du Sahara occidental. Depuis l'arrêt de la Cour de justice du 4 octobre 2024, les produits récoltés au Sahara occidental doivent porter la mention de ce seul territoire, mais cette obligation n'est pas toujours respectée."}
+];
+
+const MYTHE729=`<article class="f flab"><button class="fh" aria-expanded="false"><span class="ft"><span class="fn">Le code-barres ne dit rien de l'origine</span><span class="fl">idée reçue très répandue</span></span><span class="fc" aria-hidden="true">+</span></button><div class="fb" hidden><p>On lit souvent qu'un code-barres commençant par 729 signale un produit israélien, et qu'on pourrait ainsi repérer les produits des colonies. C'est faux, et doublement.</p><p>GS1, l'organisme qui attribue ces numéros, écrit expressément que ses préfixes n'identifient pas le pays d'origine d'un produit : un préfixe désigne l'organisation qui a attribué le numéro, c'est-à-dire le pays où l'entreprise s'est enregistrée. Une entreprise enregistrée en Israël peut faire fabriquer ailleurs, et le code restera en 729.</p><p>L'inverse compte encore davantage ici. Un produit cultivé dans une colonie et exporté vers l'Europe est le plus souvent revendu sous la marque d'un importateur ou d'une enseigne européenne : il portera alors un préfixe belge, français ou allemand, et aucun 729. Enfin, le préfixe 729 ne distingue en rien Israël dans ses frontières reconnues des territoires occupés, puisqu'il est unique pour toutes les entreprises enregistrées sur place.</p><p>Une application qui conclurait à une origine à partir d'un préfixe se tromperait donc dans les deux sens. Ethiket ne le fait pas.</p></div></article>`;
+
+function blocOrigine(p){
+  const brut=[p.origins,p.manufacturing_places].filter(Boolean).join(" ")+" "+(p.origins_tags||[]).join(" ");
+  const t=norm(brut);
+  let h='<section class="bloc b-ori"><h2>Origine déclarée</h2>';
+  const occ=TERRITOIRES.find(x=>x.cles.some(k=>t.includes(k)));
+  const amb=occ?null:AMBIGUS.find(x=>x.cles.some(k=>t.includes(k)));
+  if(occ){
+    h+='<p class="gr">'+esc(occ.nom)+"</p>";
+    h+='<p class="muted">Territoire occupé au sens du droit international. Régime applicable : '+esc(occ.regime)+".</p>";
+    h+='<p class="muted">'+esc(occ.droit)+"</p>";
+  } else if(amb){
+    h+='<p class="gr">'+esc(amb.pays)+"</p>";
+    h+='<p class="muted">'+esc(amb.texte)+"</p>";
+    h+='<p class="muted">Autrement dit : l\'application ne peut pas trancher, et préfère le dire plutôt que de deviner.</p>';
+  } else if(brut.trim()){
+    h+='<p class="gr">'+esc([p.origins,p.manufacturing_places].filter(Boolean).join(" · "))+"</p>";
+    h+='<p class="muted">Aucun territoire occupé n\'est signalé par cette mention. Attention : l\'origine déclarée désigne parfois le lieu de transformation et non celui des ingrédients.</p>';
+  } else {
+    h+='<p class="gr">Non déclarée</p>';
+    h+='<p class="muted">Open Food Facts ne connaît pas l\'origine de ce produit. C\'est le cas le plus fréquent : l\'origine des ingrédients n\'est obligatoire que pour certaines catégories.</p>';
+  }
+  h+=MYTHE729;
+  return h+"</section>";
+}
+
 function blocLabels(p){
   const tg=[].concat(p.labels_tags||[],p.ingredients_analysis_tags||[]);
   const vus=[],trouves=[];
@@ -178,8 +232,6 @@ function blocEthique(p){
   h+='<div class="kp"><b style="font-size:18px;color:'+(eq?"#2e7d4f":"var(--ink3)")+'">'+(eq?"Oui":"Non")+'</b><span>commerce équitable</span></div>';
   h+="</div>";
   if(palme)h+='<p class="muted">'+palme+". L'huile de palme non certifiée est l'un des principaux moteurs de la déforestation.</p>";
-  const org=[p.origins,p.manufacturing_places].filter(Boolean).join(" \u00b7 ");
-  h+='<p class="muted">'+(org?"Origine ou lieu de fabrication déclaré : "+esc(org)+".":"Aucune origine ni lieu de fabrication déclaré dans la base.")+"</p>";
   h+='<h3 class="sous">Ce que cette application ne dit pas, et pourquoi</h3>';
   h+='<p class="muted">Les conditions de travail dans la filière, le bien-être animal et les pratiques du groupe propriétaire ne sont pas affichés. Des classements existent pour les grandes entreprises, mais ils portent sur des groupes entiers et mesurent surtout ce que ces groupes publient d\'eux-mêmes. Les attribuer à un pot ou à un paquet précis serait une accusation mal fondée.</p>';
   h+='<p class="muted">Des campagnes de boycott existent aussi contre certains fabricants. Elles ne sont pas affichées ici, pour deux raisons que nous préférons dire plutôt que taire. D\'abord, relier une marque à son groupe propriétaire est aujourd\'hui peu fiable : les bases ouvertes sont incomplètes et ne suivent pas les rachats, si bien qu\'on risquerait d\'imputer à une entreprise des faits qui ne la concernent plus. Ensuite, ces campagnes répondent à des motifs très différents, de la santé publique aux conflits géopolitiques, et les présenter pêle-mêle reviendrait à prendre parti sans le dire.</p>';
@@ -227,6 +279,7 @@ function rendreProduit(p){
     h+="</section>";
   }
   if(n)h+=liste(tous);
+  h+=blocOrigine(p);
   h+=blocLabels(p);
   h+=blocEthique(p);
   h+=pied(p);
