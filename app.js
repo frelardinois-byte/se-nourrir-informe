@@ -473,7 +473,7 @@ function liste(tous){
   return h+"</section>";
 }
 function pied(p){
-  let h='<section class="bloc alt b-alt"><h2>Le réflexe utile</h2><p>Plutôt que d\'écarter un produit, compare-le à ses voisins du même rayon : dans une même catégorie, choisis le meilleur Nutri-Score et la liste d\'ingrédients la plus courte. C\'est la recommandation constante des équipes qui publient ces travaux, et la seule qui transforme l\'information en choix possible.</p></section>';
+  let h='<section class="bloc alt b-alt"><h2>Le réflexe utile</h2><p>Dans une même catégorie, choisis le meilleur Nutri-Score et la liste d\'ingrédients la plus courte.</p></section>';
   if(p){
     const c=Math.round((p.completeness||0)*100);
     h+='<section class="bloc b-fia"><h2>Fiabilité de la fiche</h2><p class="muted">Fiche Open Food Facts complétée à '+c+" %. Une fiche incomplète peut masquer des ingrédients. Vérifie sur l'emballage avant de conclure.</p>";
