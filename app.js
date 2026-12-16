@@ -667,7 +667,6 @@ function rendreProduit(p){
   }
   h+='<div id="alts"><section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted" id="altwait">Recherche dans la même catégorie\u2026</p></section></div>';
   h+='<section class="bloc b-pan2"><div class="brow"><button class="b2" id="addpan" style="flex:1">Ajouter au panier</button></div></section>';
-  if(n)h+=liste(tous);
   h+=blocOrigine(p);
   h+=blocLabels(p);
   h+=blocEthique(p);
@@ -685,7 +684,6 @@ function rendreTexte(txt){
     r.mel.forEach((m,j)=>{h+=fiche(m,"m"+j)});
     h+="</section>";
   }
-  if(n)h+=liste(tous);
   h+=pied(null);
   poser(h);
 }
@@ -695,13 +693,19 @@ function bandeau(tous,n){
   return '<section class="bloc b-trans"><h2>Degré de transformation</h2><p class="gr">Groupe NOVA 4 · aliment ultra-transformé</p><p class="muted">'+n+" marqueur"+(n>1?"s":"")+" d'ultra-transformation repéré"+(n>1?"s":"")+'.</p>'+plus("Pourquoi ce classement","<p>Selon la règle de la classification NOVA, la présence d'un seul marqueur suffit à ranger un produit dans le groupe 4. L'application affiche ces marqueurs un par un, pour que le classement reste vérifiable.</p><p>L'Agence nationale de sécurité sanitaire estime de son côté que ces classifications ne peuvent pas être traduites en risque sanitaire. Nous affichons ce désaccord plutôt que de le masquer.</p>")+'<div class="tally">'+
   (n1?'<span class="tv"><span class="pa pa-n1"></span>'+n1+" établi"+(n1>1?"s":"")+"</span>":"")+
   (n2?'<span class="tv"><span class="pa pa-n2"></span>'+n2+" convergent"+(n2>1?"s":"")+"</span>":"")+
-  (n3?'<span class="tv"><span class="pa pa-n3"></span>'+n3+" à confirmer</span>":"")+"</div></section>";
+  (n3?'<span class="tv"><span class="pa pa-n3"></span>'+n3+" à confirmer</span>":"")+"</div>"
+  +listeFiches(tous)+"</section>";
 }
-function liste(tous){
-  let h='<section class="bloc b-fich"><h2>Ce que l\'on sait de chaque marqueur</h2><p class="muted">Deux lectures par marqueur : à quel point c\'est établi, et ce qui est en cause. Touche une ligne pour tout lire.</p>'+LEGENDE
+/* Les fiches vivent dans le bloc qui annonce les marqueurs : le détail au
+   même endroit que le décompte. Masquées en vue rapide par .fichw. */
+function listeFiches(tous){
+  if(!tous.length)return "";
+  let h='<div class="fichw"><h3>Ce que l\'on sait de chacun</h3>'
+    +'<p class="muted">Deux lectures par marqueur : à quel point c\'est établi, et ce qui est en cause. Touche une ligne pour tout lire.</p>'
+    +LEGENDE
     +plus("Pourquoi deux lectures et aucune note",(typeof ENJ_POURQUOI!=="undefined"?"<p>"+esc(ENJ_POURQUOI)+"</p>":""));
   tous.forEach((o,j)=>{h+=fiche(o,j)});
-  return h+"</section>";
+  return h+"</div>";
 }
 /* ---- Contribuer à Open Food Facts : la base n'existe que parce que des
    gens la remplissent. Quand une fiche manque ou est incomplète, nous
@@ -778,7 +782,7 @@ function brancherProduit(p){
   });
 }
 
-const CACHES=[".b-fich",".b-lab",".b-ori",".b-eco",".b-fia","details.plus"];
+const CACHES=[".fichw",".b-lab",".b-ori",".b-eco",".b-fia","details.plus"];
 const MODE_AIDE={
   rapide:"L'essentiel seulement : repères nutritionnels, additifs et alternatives.",
   complet:"Tout : fiches détaillées, niveaux de preuve, sources, labels, origine et empreinte."
