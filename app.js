@@ -98,9 +98,37 @@ function listeAdditifs(p){
     const a=ficheDeCode(c),f=a?(a.fam||"").split(",")[0].trim().toLowerCase():"";
     const et=enjeuxPourCode(c,a);
     const e='<span class="ade">'+(et.length?et.map(esc).join(" &middot; "):"Non renseign\u00e9")+"</span>";
-    return '<span class="adx adx2">'+'<span class="adc">'+esc(String(c).toUpperCase())
-      +(f?' <span class="adf">'+esc(f)+"</span>":"")+"</span>"+e+"</span>";
+    return '<button type="button" class="adx adx2" data-ad="'+esc(String(c).toLowerCase())
+      +'" aria-expanded="false"><span class="adc">'+esc(String(c).toUpperCase())
+      +(f?' <span class="adf">'+esc(f)+"</span>":"")+"</span>"+e+"</button>";
   }).join("");
+}
+
+/* Panneau ouvert au toucher d'une pastille : ce que c'est, à quoi cela sert
+   au fabricant, ce qui est en jeu, et ce que la recherche associe. */
+function panneauAdditif(code){
+  const c=String(code).toLowerCase(),C=esc(c.toUpperCase());
+  const a=ficheDeCode(c);
+  if(!a)return '<div class="adp"><h4>'+C+'</h4><p>Cet additif n\'est pas encore documenté dans l\'application. '
+    +'Son numéro figure sur l\'étiquette, mais nous n\'avons pas de fiche à lui opposer : nous préférons le dire '
+    +'plutôt que de laisser croire qu\'il n\'y a rien à en savoir.</p></div>';
+  const n=NIV[a.niv],et=enjeuxPourCode(c,a);
+  const ej=(typeof ENJEUX!=="undefined")?ENJEUX[a.k[0]]:null;
+  // la fiche nomme-t-elle déjà ce code ? sinon, dire qu'elle en couvre plusieurs
+  const nomme=a.nom.toLowerCase().indexOf(c)>=0;
+  const grp=nomme?"":'<p class="adpg">Fiche de groupe : '+esc(a.nom)+"</p>";
+  const role=(typeof ROLES!=="undefined"&&ROLES[a.k[0]])?ROLES[a.k[0]]:"";
+  let h='<div class="adp"><h4>'+C+(nomme?" &mdash; "+esc(a.nom):"")+"</h4>"+grp
+    +'<p class="adpf"><span class="pa pa-n'+a.niv+'"></span>'+n.t
+    +(a.fam?" &middot; "+esc(a.fam).toLowerCase():"")+"</p>";
+  if(a.quoi)h+="<h5>Ce que c'est</h5><p>"+esc(a.quoi)+"</p>";
+  if(role)h+="<h5>À quoi cela sert au fabricant</h5><p>"+esc(role)+"</p>";
+  h+="<h5>Ce qui est en jeu</h5>";
+  if(et.length)h+='<p class="enjl">'+et.map(x=>'<span class="enjt">'+esc(x)+"</span>").join("")+"</p>";
+  h+="<p>"+esc(ej&&ej.txt?ej.txt:(typeof ENJ_RIEN!=="undefined"?ENJ_RIEN:""))+"</p>";
+  if(a.assoc)h+="<h5>Ce que la recherche associe</h5><p>"+esc(a.assoc)+"</p>";
+  if(a.cont)h+="<h5>Ce qui est contesté</h5><p>"+esc(a.cont)+"</p>";
+  return h+"</div>";
 }
 const NSCOL={a:"#038141",b:"#85bb2f",c:"#fecb02",d:"#ee8100",e:"#e63e11"};
 const ECOCOL={"a-plus":"#026b36",a:"#038141",b:"#85bb2f",c:"#fecb02",d:"#ee8100",e:"#e63e11",f:"#b11f0e"};
@@ -159,7 +187,8 @@ function blocNutrition(p){
   else h+='<p class="muted" style="padding:10px 0 0">Valeurs pour '+u+'.</p>'+plus("D'où viennent ces seuils","<p>Les niveaux faible, moyen et élevé suivent les seuils officiels de l'agence britannique de sécurité alimentaire, la référence utilisée par les étiquetages en feu tricolore. Les deux chiffres sous chaque barre sont ces seuils.</p><p>Pour les boissons ils sont deux fois plus bas, et l'application les adapte automatiquement.</p><p>Les calories n'ont pas de jauge : aucun seuil officiel n'existe pour 100 g, tout dépendant de la portion et du reste de la journée.</p>");
   h+='<div class="kpi"><div class="kp"><b>'+nAdd+"</b><span>additif"+(nAdd>1?"s":"")+" déclaré"+(nAdd>1?"s":"")+'</span></div><div class="kp"><b>'+(p.nova_group||"?")+'</b><span>groupe NOVA</span></div></div>';
   const la=listeAdditifs(p);
-  if(la)h+='<div class="adl">'+la+"</div>";
+  if(la)h+='<div class="adl">'+la+'</div><div class="addet" id="addet"></div>'
+    +'<p class="muted adhint">Touche un additif pour savoir ce que c\'est, pourquoi il est là et ce qui est en jeu.</p>';
   else if(nAdd===0)h+='<p class="muted" style="padding-bottom:12px">Aucun additif déclaré dans la base pour ce produit.</p>';
   return h+"</section>";
 }
@@ -540,6 +569,19 @@ function choisirMode(v){
   try{localStorage.setItem("ethiket-mode",nv)}catch(e){}
   appliquerMode();
 }
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest(".adx[data-ad]");
+  if(!b)return;
+  const z=document.getElementById("addet");
+  if(!z)return;
+  const ouvert=b.getAttribute("aria-expanded")==="true";
+  document.querySelectorAll('.adx[data-ad]').forEach(x=>x.setAttribute("aria-expanded","false"));
+  if(ouvert){z.innerHTML="";return}
+  b.setAttribute("aria-expanded","true");
+  z.innerHTML=panneauAdditif(b.dataset.ad);
+  z.scrollIntoView({block:"nearest",behavior:"smooth"});
+});
 
 $("scan").addEventListener("click",startScan);
 $("tcode").addEventListener("click",()=>{$("mcode").classList.toggle("on");$("ming").classList.remove("on");clearSay()});

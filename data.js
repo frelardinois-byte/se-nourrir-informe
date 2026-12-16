@@ -263,3 +263,46 @@ pourquoi:"Convergent : plusieurs pathologies, et cohérent avec ce que montrent 
 fin:"Financement public.",
 cont:"Même réserve : le mélange peut signaler la nature du produit autant qu'un effet propre des substances."}
 ];
+
+/* À quoi sert l'additif pour celui qui le met : fonction technologique, et
+   bénéfice commercial quand il est distinct du bénéfice pour le mangeur.
+   Les classes fonctionnelles sont celles du règlement (CE) n° 1333/2008. */
+const ROLES={
+"e249":"Empêche le développement de la bactérie responsable du botulisme, fixe la couleur rose de la charcuterie et lui donne son goût caractéristique. Deux bénéfices à ne pas confondre : la protection contre le botulisme est un bénéfice sanitaire réel, la couleur et l'allongement de la durée de vente sont des bénéfices commerciaux.",
+"e251":"Réserve de nitrites : ils s'y transforment lentement pendant la maturation, ce qui prolonge la protection dans les salaisons longues.",
+"e951":"Donne le goût sucré sans sucre et sans calories, à très faible dose et pour un coût très bas. Permet d'afficher « sans sucres » tout en gardant un produit au goût sucré.",
+"e950":"Permet d'afficher « sans sucres » ou « allégé » en gardant un goût sucré. À pouvoir sucrant égal il revient bien moins cher que le sucre, et il tient à la cuisson, donc s'emploie partout.",
+"e955":"Sucre avec très peu de matière, ne caramélise pas et ne nourrit pas les bactéries, ce qui allonge la conservation. Permet d'alléger en calories sans refaire le reste de la recette.",
+"e407":"Épaississant et gélifiant tiré d'algues rouges. Donne du corps aux boissons végétales et aux desserts, empêche les phases de se séparer, et permet de réduire la part de matière grasse ou de protéines en gardant une texture crémeuse.",
+"e466":"Épaississant et stabilisant de synthèse. Retient l'eau, empêche les cristaux de glace de se former dans les crèmes glacées, et apporte de l'onctuosité à faible coût.",
+"e433":"Émulsifiant qui fait tenir ensemble l'eau et la graisse. Dans les glaces, il donne une texture lisse et ralentit la fonte.",
+"e471":"Les émulsifiants les plus répandus. Font tenir ensemble eau et matière grasse, donnent du moelleux au pain industriel et retardent son rassissement, ce qui allonge la durée de vente.",
+"e460":"Tirées de la fibre végétale. Donnent du volume, empêchent le fromage râpé de s'agglomérer, et remplacent une part de matière grasse ou de farine à moindre coût.",
+"e412":"Épaississant tiré d'une graine. Donne de la viscosité à froid et stabilise sauces et glaces.",
+"e415":"Tient en milieu acide, au chaud comme au congélateur, là où la plupart des épaississants lâchent. Il remplace l'amidon, l'œuf ou la crème, et donne du corps à un produit qui en contient peu.",
+"e414":"Résine d'acacia. Empêche arômes et colorants de se séparer dans les boissons, et donne leur brillant aux confiseries.",
+"e440":"Permet de faire prendre une confiture avec moins de sucre et une cuisson plus courte, donc plus vite et avec un meilleur rendement.",
+"e339":"Retiennent l'eau dans la viande et le poisson, améliorent le fondu des fromages fondus et empêchent les poudres de s'agglomérer. La rétention d'eau augmente le poids vendu, ce qui en fait un additif économiquement très intéressant.",
+"e331":"Stabilisent le pH d'un lot à l'autre, empêchent le brunissement, et permettent aux fromages fondus de fondre sans que la graisse se sépare.",
+"e202":"Allongent de plusieurs semaines la durée de vente des produits humides sans réfrigération supplémentaire. C'est ce délai qui rend possible la distribution à grande échelle.",
+"e220":"Empêchent le brunissement et les fermentations parasites. Gardent la couleur claire des fruits secs et des crevettes, et protègent le vin de l'oxydation.",
+"e316":"Accélèrent la prise de la couleur rose en salaison, ce qui raccourcit le temps de fabrication, et retardent le rancissement.",
+"e260":"Acidifiants et conservateurs. Abaissent le pH pour freiner les bactéries et apportent une note acidulée.",
+"e282":"Conservateurs contre les moisissures, employés surtout dans le pain de mie industriel, dont ils retardent le moisissement de plusieurs jours.",
+"e300":"Antioxydants. Empêchent le brunissement des fruits et des jus, et renforcent la pâte en boulangerie industrielle.",
+"e307":"Antioxydants de la famille de la vitamine E. Protègent huiles et graisses du rancissement.",
+"e330":"L'additif le plus répandu de tous. Acidifie, relève le goût, stabilise la couleur et renforce l'action des conservateurs.",
+"e621":"Exhausteurs de goût. Apportent l'umami et donnent une impression de richesse à des préparations pauvres en viande, en légumes ou en matière grasse. Permettent aussi de baisser le sel sans perdre de goût.",
+"e150a":"Donnent une couleur identique d'un lot à l'autre quelles que soient les variations de la matière première, pour un coût très faible rapporté au volume coloré.",
+"e100":"Donnent la couleur attendue : celle que le fruit, le légume ou la cuisson auraient produite s'ils étaient présents en quantité. Compensent aussi la décoloration due à la lumière et au stockage. L'intérêt est ici entièrement commercial, la couleur modifiant le goût que l'on croit percevoir.",
+"e1404":"Amidons traités pour résister à la chaleur, au froid et à l'acidité. Épaississent les plats préparés sans que la sauce ne se délite à la congélation ou au réchauffage.",
+"e296":"Apportent l'acidité qui équilibre le sucre des sodas — sans elle une boisson sucrée est écœurante —, protègent les arômes de l'oxydation, et donnent leur brillant aux dragées et aux fruits cirés.",
+"maltodextrine":"Poudre tirée de l'amidon, peu sucrée et très bon marché. Donne du corps, du volume et de la tenue, et sert de support aux arômes. Elle augmente la matière sèche à faible coût.",
+"dextrose":"Sucres choisis pour leurs propriétés techniques autant que pour le goût : ils colorent à la cuisson, retiennent l'eau, abaissent le point de congélation des glaces et équilibrent l'acidité.",
+"arome":"Reconstituent ou renforcent un goût que le produit n'a pas, ou qu'il a perdu à la transformation et au stockage. Garantissent un goût identique d'un lot à l'autre, quelle que soit la matière première.",
+"proteines hydrolysees":"Protéines extraites puis purifiées. Apportent texture et tenue, et un argument nutritionnel, pour un coût inférieur à celui de l'aliment dont elles proviennent.",
+"huile hydrogenee":"Graisses durcies industriellement. Donnent croquant, fondu et longue conservation, et remplacent le beurre à moindre coût.",
+"viande separee mecaniquement":"Récupère la chair résiduelle restée sur les carcasses. Abaisse fortement le coût de la matière première dans les produits hachés et panés.",
+"fibre de ble":"Fibres isolées ajoutées après coup. Donnent du volume, retiennent l'eau, et permettent d'afficher une teneur en fibres sans que l'aliment soit complet.",
+"jus concentre":"Jus dont on a retiré l'eau. Sucrent autant qu'un sucre ajouté, mais apparaissent dans la liste des ingrédients sous un nom de fruit."
+};
