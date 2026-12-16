@@ -438,6 +438,35 @@ const LABELS=[
  ["en:rainforest-alliance","Rainforest Alliance"],["en:palm-oil-free","Sans huile de palme"],["en:vegan","Végane"],["en:vegetarian","Végétarien"]
 ];
 
+/* Trois mentions visibles dès la vue rapide. Palme et végane sont déduites
+   de la liste d'ingrédients par Open Food Facts, pas vérifiées : les états
+   incertains sont donc affichés tels quels. Le bio, lui, est une allégation
+   d'étiquette contrôlée par un organisme certificateur. */
+function blocCles(p){
+  const tg=[].concat(p.labels_tags||[],p.ingredients_analysis_tags||[]);
+  const a=t=>tg.indexOf(t)>=0;
+  const sansIng=!(p.ingredients_text_fr||p.ingredients_text);
+
+  const palme=a("en:palm-oil")?"en contient"
+    :a("en:may-contain-palm-oil")?"peut en contenir"
+    :a("en:palm-oil-free")?"sans"
+    :sansIng?"liste absente":"non déterminé";
+
+  let vg=a("en:vegan")?"oui":a("en:non-vegan")?"non":a("en:maybe-vegan")?"incertain"
+    :sansIng?"liste absente":"non déterminé";
+  if(vg==="non"&&a("en:vegetarian"))vg="non, mais végétarien";
+
+  const bio=(a("en:organic")||a("en:eu-organic")||a("fr:ab-agriculture-biologique")
+    ||a("en:eu-agriculture"))?"certifié":"non revendiqué";
+
+  const c=(t,v)=>'<span class="cle"><b>'+t+"</b>"+esc(v)+"</span>";
+  return '<div class="cles">'+c("Huile de palme",palme)+c("Végane",vg)+c("Bio",bio)+"</div>"
+    +plus("D'où viennent ces trois mentions",
+      "<p>L'huile de palme et le caractère végane ne sont pas vérifiés : Open Food Facts les déduit en lisant la liste des ingrédients. Un ingrédient mal nommé, une huile notée simplement « huile végétale » ou une liste absente, et la réponse devient « non déterminé ». Cela ne veut jamais dire « sans ».</p>"
+      +"<p>Le bio est d'une autre nature : c'est une allégation d'étiquette, contrôlée au moins une fois par an par un organisme certificateur indépendant et agréé. Elle porte sur le mode de production agricole, pas sur la transformation : un produit bio peut être ultra-transformé et contenir des additifs, ceux qu'autorise le cahier des charges biologique.</p>"
+      +"<p>« Non revendiqué » ne signifie pas « pas bio » : le fabricant peut ne pas avoir demandé la certification, ou Open Food Facts peut ne pas avoir enregistré le label.</p>");
+}
+
 function rendreProduit(p){
   const nom=p.product_name_fr||p.product_name||"Produit sans nom",
         r=analyse(texteIng(p)),
@@ -454,6 +483,7 @@ function rendreProduit(p){
   const mk=[p.brands,p.quantity].filter(Boolean).join(" · ");
   if(mk)h+='<p class="mk">'+esc(mk)+"</p>";
   h+='<p class="accr">'+esc(accroche(p,r,estBoisson(p)?SEUILS.boisson:SEUILS.solide))+"</p>";
+  h+=blocCles(p);
   h+="</section>";
   h+=blocNutrition(p);
   h+=blocPrix(p);
