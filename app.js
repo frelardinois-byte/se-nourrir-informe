@@ -52,7 +52,7 @@ function stopScan(){
   $("vid").srcObject=null;$("cam").classList.remove("on");$("scan").textContent="Scanner un code-barres";
 }
 
-const CHAMPS=["code","product_name","product_name_fr","brands","quantity","nutriscore_grade","nova_group","additives_tags","ingredients_text","ingredients_text_fr","labels_tags","ingredients_analysis_tags","ecoscore_grade","ecoscore_score","completeness","nutriments","categories_tags","origins","origins_tags","manufacturing_places","countries_tags","nutrition_grades"].join(",");
+const CHAMPS=["code","product_name","product_name_fr","brands","quantity","nutriscore_grade","nova_group","additives_tags","ingredients_text","ingredients_text_fr","labels_tags","ingredients_analysis_tags","ecoscore_grade","ecoscore_score","completeness","nutriments","categories_tags","image_front_small_url","image_small_url","origins","origins_tags","manufacturing_places","countries_tags","nutrition_grades"].join(",");
 
 async function lookup(code){
   say("Recherche du produit "+code+"…");
@@ -80,6 +80,21 @@ function texteIng(p){
 }
 
 
+function familleAdditif(code){
+  const c=code.toLowerCase();
+  for(const a of (typeof ADDITIFS!=="undefined"?ADDITIFS:[])){
+    if(a.k.some(k=>k===c))return (a.fam||"").split(",")[0].trim().toLowerCase();
+  }
+  return "";
+}
+function listeAdditifs(p){
+  const t=(p.additives_tags||[]).map(x=>String(x).replace(/^[a-z]{2}:/,""));
+  if(!t.length)return "";
+  return t.map(c=>{
+    const f=familleAdditif(c);
+    return "<span class=\"adx\">"+c.toUpperCase()+(f?' <span class="adf">'+esc(f)+"</span>":"")+"</span>";
+  }).join("");
+}
 const NSCOL={a:"#038141",b:"#85bb2f",c:"#fecb02",d:"#ee8100",e:"#e63e11"};
 const ECOCOL={"a-plus":"#026b36",a:"#038141",b:"#85bb2f",c:"#fecb02",d:"#ee8100",e:"#e63e11",f:"#b11f0e"};
 
@@ -136,6 +151,9 @@ function blocNutrition(p){
   if(aucune)h+='<p class="muted" style="padding-top:12px">Open Food Facts ne connaît pas encore le tableau nutritionnel de ce produit.</p>';
   else h+='<p class="muted" style="padding:10px 0 0">Valeurs pour '+u+'.</p>'+plus("D'où viennent ces seuils","<p>Les niveaux faible, moyen et élevé suivent les seuils officiels de l'agence britannique de sécurité alimentaire, la référence utilisée par les étiquetages en feu tricolore. Les deux chiffres sous chaque barre sont ces seuils.</p><p>Pour les boissons ils sont deux fois plus bas, et l'application les adapte automatiquement.</p><p>Les calories n'ont pas de jauge : aucun seuil officiel n'existe pour 100 g, tout dépendant de la portion et du reste de la journée.</p>");
   h+='<div class="kpi"><div class="kp"><b>'+nAdd+"</b><span>additif"+(nAdd>1?"s":"")+" déclaré"+(nAdd>1?"s":"")+'</span></div><div class="kp"><b>'+(p.nova_group||"?")+'</b><span>groupe NOVA</span></div></div>';
+  const la=listeAdditifs(p);
+  if(la)h+='<div class="adl">'+la+"</div>";
+  else if(nAdd===0)h+='<p class="muted" style="padding-bottom:12px">Aucun additif déclaré dans la base pour ce produit.</p>';
   return h+"</section>";
 }
 
@@ -283,7 +301,7 @@ async function alternatives(p){
     try{
       const r=await fetchT("https://world.openfoodfacts.org/api/v2/search?categories_tags_en="+encodeURIComponent(slug)
         +"&nutrition_grades_tags="+mieux
-        +"&fields=code,product_name,product_name_fr,brands,nutriscore_grade,nova_group,additives_n&page_size=24&sort_by=popularity_key",12000);
+        +"&fields=code,product_name,product_name_fr,brands,nutriscore_grade,nova_group,additives_n,image_front_small_url&page_size=24&sort_by=popularity_key",12000);
       if(!r.ok){erreur=true;continue}
       d=await r.json();
     }catch(e){erreur=true;continue}
@@ -305,7 +323,7 @@ async function alternatives(p){
   for(const x of lot){
     const nom=x.product_name_fr||x.product_name||"Produit sans nom",
           na=x.additives_n==null?null:x.additives_n;
-    h+='<div class="altl"><span class="altn">'+esc(nom)
+    h+='<div class="altl">'+(x.image_front_small_url?'<img class="altim" src="'+esc(x.image_front_small_url)+'" alt="" loading="lazy">':'<span class="altim vide"></span>')+'<span class="altn">'+esc(nom)
      +(x.brands?' <span class="altb">'+esc(String(x.brands).split(",")[0])+"</span>":"")
      +(na!==null?'<span class="altb"> &middot; '+na+" additif"+(na>1?"s":"")+"</span>":"")
      +'</span><span class="altg" style="background:'+(NSCOL[x.nutriscore_grade]||"var(--line)")+(x.nutriscore_grade==="c"?";color:#1a1a1a":"")+'">'+x.nutriscore_grade.toUpperCase()+"</span></div>";
@@ -394,7 +412,9 @@ function rendreProduit(p){
         sansIng=!(p.ingredients_text_fr||p.ingredients_text);
   let h="";
 
+  const img=p.image_front_small_url||p.image_small_url||"";
   h+='<section class="bloc prod b-prod"><h2>'+esc(nom)+"</h2>";
+  if(img)h+='<img class="vign" src="'+esc(img)+'" alt="" loading="lazy">';
   const mk=[p.brands,p.quantity].filter(Boolean).join(" · ");
   if(mk)h+='<p class="mk">'+esc(mk)+"</p>";
   h+='<p class="accr">'+esc(accroche(p,r,estBoisson(p)?SEUILS.boisson:SEUILS.solide))+"</p>";
