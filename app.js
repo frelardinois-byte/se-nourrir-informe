@@ -467,6 +467,71 @@ function blocCles(p){
       +"<p>« Non revendiqué » ne signifie pas « pas bio » : le fabricant peut ne pas avoir demandé la certification, ou Open Food Facts peut ne pas avoir enregistré le label.</p>");
 }
 
+/* ---- Volet entreprises. Ne s'affiche que sur un rattachement vérifié. ---- */
+function groupeDe(p){
+  if(typeof MARQUES==="undefined")return null;
+  const b=norm(p.brands||"");
+  if(!b)return null;
+  for(const e of MARQUES){
+    for(const m of e.m){
+      const n=norm(m);
+      if(n&&(b===n||b.indexOf(n)>=0))return {e:e,marque:m};
+    }
+  }
+  return null;
+}
+function ligneDossier(d){
+  const dom=(typeof DOM!=="undefined"&&DOM[d.dom])||d.dom;
+  const st=(typeof ST!=="undefined"&&ST[d.st])||d.st;
+  return '<article class="dos"><p class="dost">'+esc(d.t)+"</p>"
+    +'<p class="dosm"><span class="dosd">'+esc(dom)+"</span> &middot; "+esc(st)+" &middot; "+esc(d.d)+"</p>"
+    +"<p>"+esc(d.q)+"</p>"
+    +'<p class="dosr"><b>Ce que cela ne dit pas.</b> '+esc(d.r)+"</p>"
+    +'<p class="dossrc">Source : <a href="'+esc(d.u)+'" rel="noopener">'+esc(d.s)+"</a></p></article>";
+}
+function blocEntreprise(p){
+  let h='<section class="bloc b-ent"><h2>L\'entreprise derrière le produit</h2>';
+  const t=groupeDe(p);
+  if(!t){
+    return h+'<p class="muted">Cette marque n\'est pas rattachée à un groupe dans Ethiket. '
+      +'Nous n\'affichons que les rattachements vérifiés sur une source institutionnelle — '
+      +'communiqué de transaction, rapport annuel ou décision d\'autorité. Les rachats et '
+      +'cessions sont fréquents, et une table périmée ferait dire à cette application des '
+      +'choses fausses sur une entreprise réelle. L\'absence ici ne dit rien du produit.</p>'
+      +plus("Pourquoi si peu de marques",
+        "<p>Relier une marque à son propriétaire paraît simple et ne l'est pas. Magnum et Ben &amp; Jerry's ont quitté Unilever le 6 décembre 2025. Stimorol a quitté Mondelez en octobre 2023. Les céréales Kellogg's vendues en Europe appartiennent à Mars, et non à Ferrero, qui n'a racheté que la branche nord-américaine. Les bases ouvertes ne suivent pas ces mouvements.</p>"
+        +"<p>Nous avons donc écarté toute marque que nous n'avons pas pu vérifier nous-mêmes sur un document de l'entreprise ou d'une autorité. Elles sont absentes plutôt qu'incertaines.</p>")+"</section>";
+  }
+  const g=t.e.g;
+  h+='<p class="entg">'+esc(g)+"</p>";
+  h+='<p class="entv">Rattachement de <b>'+esc(p.brands||t.marque)+'</b> vérifié le '+esc(t.e.v)
+    +' &middot; <a href="'+esc(t.e.u)+'" rel="noopener">'+esc(t.e.s)+"</a></p>";
+  if(t.e.n)h+='<p class="entn">'+esc(t.e.n)+"</p>";
+
+  const dos=(typeof DOSSIERS!=="undefined"&&DOSSIERS[g])||[];
+  h+="<h3>Mises en cause</h3>";
+  if(dos.length)h+=dos.map(ligneDossier).join("");
+  else h+='<p class="muted">Aucune condamnation, sanction d\'autorité publique, enquête judiciaire '
+    +'documentée ni inscription sur liste officielle n\'a été retenue pour ce groupe dans les quatre '
+    +'domaines de la charte. <b>Cette absence ne vaut pas quitus</b> : nos recherches ont été menées en '
+    +'français et en anglais, et une décision d\'une autorité d\'un autre pays a pu nous échapper.</p>';
+
+  const v=(typeof VERTUEUX!=="undefined"&&VERTUEUX[g])||[];
+  if(v.length){
+    h+="<h3>Engagements vérifiés par un tiers</h3>";
+    h+=v.map(x=>'<article class="dos dosv"><p class="dost">'+esc(x.t)+"</p>"
+      +'<p class="dosm">'+esc(x.d)+"</p><p>"+esc(x.q)+"</p>"
+      +'<p class="dosr"><b>Ce que cela ne dit pas.</b> '+esc(x.r)+"</p>"
+      +'<p class="dossrc">Source : <a href="'+esc(x.u)+'" rel="noopener">'+esc(x.s)+"</a></p></article>").join("");
+  }
+  h+=plus("Nos règles sur ce volet",
+    "<p>Quatre domaines seulement : atteintes environnementales, exploitation de la main-d'œuvre, activités en territoire occupé, et autres crimes. Le droit de la concurrence n'en fait pas partie, donc les amendes pour entente ou abus de position dominante ne sont pas affichées ici, si lourdes soient-elles.</p>"
+    +"<p>Le stade exact de chaque procédure est écrit. Une mise en examen n'est pas une condamnation, une transaction n'emporte pas reconnaissance de culpabilité, et un rejet pour incompétence n'est pas une absolution. Chaque dossier porte ce qu'il ne dit pas.</p>"
+    +"<p>Les accusations d'organisations non gouvernementales ne figurent pas ici : elles ne sont pas des faits établis. Ethiket n'appelle jamais au boycott.</p>"
+    +"<p>Un engagement vertueux ne compense aucun dossier, et aucun dossier n'annule un engagement. Les deux s'affichent côte à côte, sans solde.</p>");
+  return h+"</section>";
+}
+
 function rendreProduit(p){
   const nom=p.product_name_fr||p.product_name||"Produit sans nom",
         r=analyse(texteIng(p)),
@@ -486,6 +551,7 @@ function rendreProduit(p){
   h+=blocCles(p);
   h+="</section>";
   h+=blocNutrition(p);
+  h+=blocEntreprise(p);
   h+=blocPrix(p);
 
   if(sansIng){

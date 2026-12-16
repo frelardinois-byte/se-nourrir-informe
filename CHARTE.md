@@ -32,9 +32,22 @@ Une même grammaire de la preuve, à trois niveaux, gouverne toutes les sections
 | **Convergent / Procédure engagée / Vérifié par un tiers** | Plusieurs types de preuves concordent, ou plusieurs pathologies | Mise en examen, information judiciaire, saisine acceptée par un Point de contact national de l'OCDE, transaction homologuée | Bon classement dans un indice indépendant à méthodologie publiée |
 | **Signal à confirmer / Signalement institutionnel / Déclaré** | Une seule cohorte, un sous-groupe, ou données précliniques | Inscription dans une base officielle, rapport d'agence publique, enquête de presse établie ayant sollicité l'entreprise | Engagement déclaré par l'entreprise, non vérifié |
 
-**Sous ce seuil, rien ne s'affiche.** Sont exclus : les campagnes et appels au
-boycott, les listes militantes, les rapports d'organisations de plaidoyer, les
-allégations anonymes, les contenus de réseaux sociaux.
+**Sous ce seuil, rien ne s'affiche dans le volet mises en cause.** En sont
+exclus : les campagnes et appels au boycott, les listes militantes, les rapports
+d'organisations de plaidoyer, les allégations anonymes, les contenus de réseaux
+sociaux. Ce qu'une organisation affirme n'est pas un fait établi, et n'a pas sa
+place parmi des décisions d'autorités publiques.
+
+**Une exception, strictement encadrée.** L'existence d'une campagne de boycott
+est, elle, un fait vérifiable, distinct de ce que cette campagne affirme. Elle
+peut donc figurer dans une rubrique séparée et nommée autrement, jamais parmi
+les mises en cause. Y sont alors affichés l'organisation qui mène la campagne,
+l'année de son lancement et le motif qu'elle invoque — présenté comme son motif
+déclaré, non comme un fait. Deux précautions s'imposent, parce que les campagnes
+survivent souvent à leur cause : le motif affiché doit être le motif actuel, et
+tout changement de propriétaire ou de situation survenu depuis le lancement doit
+être mentionné dans la même phrase. Sans ces deux éléments, la campagne ne
+s'affiche pas.
 
 ---
 
@@ -51,6 +64,30 @@ de conflit d'intérêts, mais comme un financement non déclaré.
 Trois limites sont affichées en permanence : la dose est inconnue, les risques
 mesurés portent sur l'alimentation entière et non sur un produit isolé, et un
 niveau de preuve n'est pas un degré de gravité.
+
+### 2.1 Le rattachement d'une marque à un groupe
+
+Aucune mise en cause ne s'affiche sans que la marque scannée ait été reliée à
+son groupe propriétaire **sur une source institutionnelle datée** : un communiqué
+de transaction, un rapport annuel, ou une décision d'autorité publique. Le site
+institutionnel d'un groupe ne suffit pas à lui seul lorsqu'il ne porte pas de
+date, car il peut être périmé.
+
+La date de cette vérification est **affichée dans l'application**, au niveau de
+la marque et non du groupe. Passé un an sans nouvelle vérification, elle
+s'affiche comme ancienne.
+
+Une marque dont le rattachement n'a pas pu être vérifié **n'apparaît pas**. Elle
+n'est pas affichée avec une réserve : elle est absente. Les cessions et rachats
+sont fréquents, et une table périmée ferait dire à l'application des choses
+fausses sur des entreprises réelles — ce qui serait plus grave que de se taire.
+
+Pour une marque de distributeur, le groupe est l'enseigne. Le fabricant réel
+n'est pas public et change par appel d'offres : l'absence de dossier chez une
+enseigne ne dit donc rien de qui a fabriqué le produit, et l'application doit
+l'écrire.
+
+---
 
 ### 3.1 Les deux lectures, jamais combinées
 

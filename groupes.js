@@ -1,0 +1,135 @@
+/* Ethiket — volet entreprises.
+   N'entrent ici que les rattachements marque → groupe vérifiés sur source
+   institutionnelle : communiqué de transaction, rapport annuel, ou décision
+   d'autorité publique. Tout rattachement incertain est absent, et non affiché
+   avec une réserve : mieux vaut ne rien dire que dire faux sur une entreprise
+   réelle. Voir CHARTE.md, section 4.
+   Un rattachement non revérifié depuis plus d'un an s'affiche comme tel. */
+
+const GRP_VERIF="16 décembre 2026";
+
+/* v = date de vérification du rattachement. s = source institutionnelle. */
+const MARQUES=[
+{g:"Danone",v:"16.12.2026",s:"Danone Belgique, page « Nos marques »",
+ u:"https://www.danone.com/be/fr/marques.html",
+ m:["danone","actimel","activia","alpro","danette","danonino","danio","dan'up","danup","hipro","oikos","vitalinea","evian","volvic","badoit","nutricia","olvarit"]},
+{g:"Bel",v:"16.12.2026",s:"Groupe Bel, « Nos marques »",
+ u:"https://www.groupe-bel.com/fr/nos-marques/",
+ m:["babybel","boursin","kiri","la vache qui rit","vache qui rit","pom'potes","pom potes","gogo squeez"]},
+{g:"Lactalis",v:"16.12.2026",s:"Lactalis, rapport annuel 2024",
+ u:"https://www.lactalis.com/wp-content/uploads/2025/04/LACTALIS-RA-2024_FR.pdf",
+ m:["president","président","galbani","parmalat","leerdammer","lactel","siggi's","stonyfield","dukat","ambrosi","delical","apurna"]},
+{g:"Mondelez",v:"16.12.2026",s:"Mondelez, page Belgique-Luxembourg-Pays-Bas",
+ u:"https://www.mondelezinternational.com/Belgium-Luxembourg-Netherlands/",
+ m:["cote d'or","côte d'or","milka","melo cakes","prince","tuc","liga","pim's","pims","bastogne"]},
+{g:"Perfetti Van Melle",v:"16.12.2026",s:"Mondelez, communiqué de cession du 2 octobre 2023",
+ u:"https://ir.mondelezinternational.com/news-releases/news-release-details/mondelez-international-completes-sale-developed-market-gum",
+ m:["stimorol","trident","dentyne","hollywood","chiclets","cachou lajaunie","la vosgienne"],
+ n:"Cédées par Mondelez le 2 octobre 2023. Une source antérieure les attribuerait encore à Mondelez."},
+{g:"Nestlé",v:"16.12.2026",s:"Nestlé, « Which products and brands do you own »",
+ u:"https://www.nestle.com/ask-nestle/our-company/answers/which-products-and-brands-do-you-own",
+ m:["kitkat","kit kat","nescafe","nescafé","nesquik","maggi","nespresso","milo","aero","smarties","thomy","perrier","s.pellegrino","san pellegrino","acqua panna","garden gourmet","haagen-dazs","häagen-dazs","purina","felix","friskies","vittel","contrex"]},
+{g:"The Magnum Ice Cream Company",v:"16.12.2026",s:"Unilever, page du démerger",
+ u:"https://www.unilever.com/investors/the-magnum-ice-cream-company-demerger/",
+ m:["magnum","ben & jerry's","ben and jerry's","wall's","cornetto"],
+ n:"Séparées d'Unilever le 6 décembre 2025. Ce ne sont plus des marques Unilever."},
+{g:"Bonduelle",v:"16.12.2026",s:"Bonduelle, « Activities & brands »",
+ u:"https://bonduelle.com/en/activities-brands/",
+ m:["bonduelle","cassegrain","globus"]},
+{g:"Lotus Bakeries",v:"16.12.2026",s:"Lotus Bakeries, résultats annuels 2025",
+ u:"https://live.euronext.com/sites/default/files/company_press_releases/attachments/2026/02/06/Connect_pb2025jaarresultatenlotusbakeriesnl.pdf",
+ m:["lotus","biscoff","dinosaurus","nakd","trek","bear","kiddylicious","peter's yard","peijnenburg","annas"]},
+{g:"Ferrero",v:"16.12.2026",s:"Ferrero, communiqué d'acquisition du 5 décembre 2016",
+ u:"https://www.ferrero.com/it/it/comunicati-stampa/acquisition-belgian-biscuit-manufacturer-delacre",
+ m:["delacre","delichoc","délichoc"]},
+{g:"Mars",v:"16.12.2026",s:"Kellanova, formulaire 8-K déposé auprès de la SEC",
+ u:"https://www.sec.gov/Archives/edgar/data/55067/000119312525315130/d90636dex991.htm",
+ m:["pringles","kellogg's","kelloggs","special k","nutri-grain","pop-tarts","cheez-it","rxbar","snickers","m&m's","m&ms","twix","dove","skittles","extra","kind","nature's bakery"],
+ n:"Mars a absorbé Kellanova le 11 décembre 2025. Les céréales Kellogg's vendues en Europe relèvent donc de Mars, et non de Ferrero, qui n'a racheté que la branche nord-américaine."},
+{g:"PepsiCo",v:"16.12.2026",s:"PepsiCo, rapport annuel 2024",
+ u:"https://www.sec.gov/Archives/edgar/data/77476/000130817925000292/pep4354281-ars.pdf",
+ m:["lay's","lays","doritos","cheetos","ruffles","walkers","quaker","pepsi","7up","mirinda","sodastream","sabra","obela"]},
+{g:"AB InBev",v:"16.12.2026",s:"AB InBev Belgique, document ESG 2024",
+ u:"https://ab-inbev.be/sites/default/files/2024-04/2024_esg_belgium_franch.pdf",
+ m:["jupiler","stella artois","leffe","hoegaarden","corona cero"]},
+{g:"Colruyt Group",v:"16.12.2026",s:"Colruyt Group, rapport d'activités 2025-2026",
+ u:"https://www.colruytgroup.com/content/dam/colruytgroup/investeren/overzicht-jaarverslag/2025-2026/pdf/JV26_FR_ACTIVITEITEN_light.pdf",
+ m:["boni selection","boni","everyday","culino","belle france"],
+ n:"Marque de distributeur. Le groupe est l'enseigne ; le fabricant réel change par appel d'offres et n'est pas public."},
+{g:"Keurig Dr Pepper",v:"16.12.2026",s:"Keurig Dr Pepper, communiqué du 1er avril 2026",
+ u:"https://investors.keurigdrpepper.com/2026-04-01-Keurig-Dr-Pepper-Acquires-JDE-Peets-and-Announces-Rafael-Oliveira-as-CEO-of-Future-Global-Coffee-Co",
+ m:["l'or","jacobs","peet's"],
+ n:"Rachat de JDE Peet's. Douwe Egberts, Senseo et Jacqmotte ne sont pas nommés dans le communiqué : leur rattachement n'est pas vérifié et ils sont volontairement absents d'Ethiket."}
+];
+
+/* Les quatre domaines de la charte. Le droit de la concurrence n'en fait pas
+   partie : les décisions antitrust sont donc absentes, en attendant un
+   arbitrage explicite sur une éventuelle cinquième catégorie. */
+const DOM={env:"Environnement",trav:"Main-d'œuvre",terr:"Territoire occupé",autre:"Autre crime"};
+
+/* st : le stade procédural exact. Jamais « condamné » hors condamnation. */
+const ST={
+cond1:"Condamnation de première instance",
+transac:"Transaction, sans reconnaissance de culpabilité",
+examen:"Mise en examen, instruction en cours",
+renvoi:"Renvoyé pour nouveau procès, aucune condamnation",
+mesure:"Mesure d'autorité administrative",
+rejet:"Action rejetée"};
+
+const DOSSIERS={
+"Danone":[
+ {dom:"env",st:"cond1",t:"Allégations environnementales trompeuses sur l'eau Volvic",
+  d:"23 juin 2026",
+  q:"Le tribunal judiciaire de Paris juge trompeuses les mentions « neutre en carbone » et « certifié neutre en carbone », et inexactes les mentions « 100 % recyclé », « 100 % recyclable » et « toujours recyclable », retenant qu'elles ont altéré le comportement du consommateur. Condamnation de la Société des Eaux de Volvic à 75 000 € au titre de l'intérêt collectif des consommateurs, et à la publication d'un encart sur son site pendant six mois. Les demandes d'interdiction future sont rejetées, le tribunal relevant que les formules litigieuses avaient cessé d'être employées.",
+  r:"Jugement rendu en premier ressort, susceptible d'appel. Nous n'avons pas vérifié si appel a été interjeté : ne pas lire ce dossier comme définitif.",
+  s:"Tribunal judiciaire de Paris, jugement intégral",
+  u:"https://www.gossement-avocats.com/wp-content/uploads/2026/06/TJ-paris-volvic-23-juin-2026.pdf"}],
+"Nestlé":[
+ {dom:"env",st:"transac",t:"Forages sans autorisation et traitements non autorisés sur des eaux minérales",
+  d:"septembre 2024",
+  q:"Convention judiciaire d'intérêt public signée avec le parquet d'Épinal, portant sur des forages exploités sans autorisation et sur l'emploi de traitements non autorisés, ultraviolets et filtres à charbon actif, sur des eaux vendues comme minérales naturelles. Deux millions d'euros d'amende, 516 800 € d'indemnisation, et un programme de restauration de cours d'eau sous contrôle de l'Office français de la biodiversité. Exécution constatée et action publique éteinte en octobre 2026.",
+  r:"Une convention judiciaire d'intérêt public n'emporte pas reconnaissance de culpabilité et n'est pas une condamnation. La source indique par ailleurs que l'usage de traitements non autorisés a été reconnu par l'entreprise : ce sont deux choses distinctes.",
+  s:"SWI swissinfo, 14 octobre 2026",
+  u:"https://www.swissinfo.ch/fre/eaux-min%C3%A9rales:-nestl%C3%A9-a-pay%C3%A9-2-millions-d'euros-d'amende/92216613"},
+ {dom:"env",st:"renvoi",t:"Décharges près des sites d'embouteillage de Vittel et Contrexéville",
+  d:"17 septembre 2026",
+  q:"Procès devant le tribunal correctionnel de Nancy en mars 2026 pour l'exploitation de décharges contenant, selon l'accusation, plus de 473 000 m³ de déchets. Le parquet a requis 750 000 € d'amende, maximum encouru, et la remise en état des sites. Le tribunal avait annulé les expertises sur les microplastiques ; la cour d'appel de Nancy a infirmé cette annulation le 17 septembre 2026 et renvoyé l'affaire au fond.",
+  r:"Aucune condamnation à ce jour. Un nouveau procès doit se tenir devant un tribunal recomposé, à une date non fixée. Écrire que Nestlé est condamné pour ces décharges serait faux.",
+  s:"Ouest-France, 17 septembre 2026",
+  u:"https://www.ouest-france.fr/environnement/pollution/nestle-devra-etre-rejuge-pour-ses-decharges-sauvages-pres-de-ses-usines-deau-en-bouteille-tranche-la-justice-francaise-457db33a-b295-11f1-bc32-13ddcee9efa7"},
+ {dom:"trav",st:"rejet",t:"Action pour travail forcé d'enfants dans la filière cacao",
+  d:"17 juin 2021",
+  q:"Six ressortissants maliens, affirmant avoir été emmenés enfants et contraints de travailler sur des plantations de cacao en Côte d'Ivoire, reprochaient à la branche américaine de Nestlé et à Cargill d'avoir aidé et encouragé cet esclavage. La Cour suprême des États-Unis a rejeté l'action par huit voix contre une.",
+  r:"Le rejet porte sur la compétence : les faits s'étant produits en Côte d'Ivoire, la Cour a jugé que la loi invoquée ne permettait pas l'action. Elle ne s'est pas prononcée sur la véracité des allégations. Ce n'est donc ni une absolution ni une condamnation.",
+  s:"PBS NewsHour, 17 juin 2021",
+  u:"https://www.pbs.org/newshour/politics/supreme-court-backs-nestle-cargill-in-child-slave-labor-suit"}],
+"Lactalis":[
+ {dom:"autre",st:"examen",t:"Lait infantile contaminé aux salmonelles",
+  d:"16 février 2023",
+  q:"Le groupe Lactalis et la société Celia Laiterie de Craon ont été mis en examen par un juge du pôle santé publique du tribunal judiciaire de Paris pour tromperie aggravée, blessures involontaires et inexécution de mesures de retrait et de rappel, dans l'affaire du lait infantile contaminé de fin 2017. Les deux sociétés ont été placées sous contrôle judiciaire avec un cautionnement de 300 000 € chacune. Santé publique France a recensé 36 nourrissons atteints.",
+  r:"Une mise en examen n'est pas une condamnation. Nos recherches n'ont trouvé ni ordonnance de renvoi, ni procès, ni jugement postérieurs : l'instruction peut être close, classée ou toujours ouverte, nous ne le savons pas.",
+  s:"France 24 et AFP, 16 février 2023",
+  u:"https://www.france24.com/fr/info-en-continu/20230216-cinq-ans-apr%C3%A8s-le-scandale-du-lait-contamin%C3%A9-lactalis-mis-en-examen"}],
+"Ferrero":[
+ {dom:"autre",st:"mesure",t:"Salmonelle à l'usine d'Arlon : retrait de l'autorisation de production",
+  d:"avril 2022",
+  q:"L'Agence fédérale pour la sécurité de la chaîne alimentaire a ordonné le rappel de la totalité des produits Kinder fabriqués à Arlon et retiré l'autorisation de production du site, alors que 29 infections à la salmonelle liées au site étaient confirmées en Belgique. La reprise a été autorisée sous conditions en juin 2022. Un juge d'instruction a par ailleurs été saisi le 19 avril 2022 par le parquet du Luxembourg belge, notamment pour lésions corporelles involontaires et non-assistance à personne en danger ; six perquisitions ont eu lieu le 8 juin 2022.",
+  r:"Mesure administrative, levée sous conditions deux mois plus tard. Sur le volet judiciaire, nous n'avons trouvé aucune information sur l'issue de l'instruction : elle peut être close, classée ou toujours ouverte. Le communiqué primaire de l'AFSCA n'a pas pu être récupéré ; les sources ci-dessous sont la radiotélévision publique flamande et le communiqué de réouverture de l'entreprise.",
+  s:"VRT NWS, 13 avril 2022, et communiqué de réouverture de Ferrero",
+  u:"https://www.vrt.be/vrtnws/fr/2022/04/13/contamination-de-chocolats-kinder-dans-lusine-darlon-29-cas-de/"}]
+};
+
+/* Engagements vérifiés par un tiers indépendant. Les déclarations d'intention
+   et les autoévaluations sont écartées. */
+const VERTUEUX={
+"Bonduelle":[{t:"Certification B Corp de l'ensemble du groupe",d:"12 janvier 2026",
+ q:"Certification délivrée par B Lab, portant sur l'ensemble des activités mondiales et non sur une filiale ou un produit. Processus engagé en 2018.",
+ r:"Le score obtenu n'est pas publié dans le communiqué, qui rappelle seulement le seuil de 80 points. B Lab est un organisme privé : la certification atteste d'une évaluation par un tiers, pas d'un contrôle public.",
+ s:"Bonduelle, communiqué du 12 janvier 2026",
+ u:"https://www.bonduelle.com/app/uploads/2026/01/Press-Release-FR-Bonduelle-B-Corp-100-final.pdf"}],
+"Danone":[{t:"Certification B Corp au niveau du groupe",d:"25 novembre 2025",
+ q:"Plus de 200 entités juridiques dans plus de 60 pays, société mère comprise. Évaluation portant sur la gouvernance, les conditions de travail, l'engagement communautaire et l'environnement. Parcours engagé en 2015.",
+ r:"Aucun score publié, aucune durée de validité indiquée. B Lab est un organisme privé. Cette certification ne compense pas le dossier Volvic ci-dessus et ne s'en déduit pas : Ethiket n'établit aucun solde entre les deux.",
+ s:"Danone, communiqué de certification",
+ u:"https://www.danone.com/fr/newsroom/communiques-de-presse/b-corp-full-certification.html"}]
+};
