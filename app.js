@@ -568,7 +568,7 @@ const ENQ_Q=[
 function blocEnquete(p){
   const nom=p.product_name_fr||p.product_name||"Ce produit";
   let h='<section class="bloc b-enq"><h2>Avant de regarder</h2>'
-    +'<p class="enqn">'+esc(nom)+(p.brands?' <span class="muted">'+esc(p.brands)+"</span>":"")+"</p>"
+    +idProduit(p,nom,[p.brands,p.quantity].filter(Boolean).join(" · "))
     +"<p>Réponds d'abord. Le résultat s'affiche ensuite, et tu verras où ton intuition t'a mené.</p>";
   ENQ_Q.forEach((q,i)=>{
     h+='<div class="enqq"><p class="enqt">'+(i+1)+". "+esc(q.t)+"</p><div class=\"enqo\">"
@@ -599,6 +599,24 @@ function blocEnqueteBilan(p){
     +"<p>"+esc(mot)+"</p></section>";
 }
 
+/* La photo du produit, en tête : elle sert à vérifier d'un coup d'œil que
+   la fiche parle bien de ce qu'on tient. Son absence se dit, parce qu'alors
+   plus rien ne permet cette vérification. */
+function idProduit(p,nom,mk){
+  const img=p.image_front_small_url||p.image_small_url||"";
+  let g=img
+    ? '<img class="vign" src="'+esc(img)+'" alt="Photo de l\'emballage de '+esc(nom)+'" loading="lazy">'
+    : '<div class="vign vide" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-5 5-2-2-6 6"/></svg></div>';
+  let h='<div class="pid">'+g+'<div class="pidt"><h2>'+esc(nom)+"</h2>"
+    +(mk?'<p class="mk">'+esc(mk)+"</p>":"")
+    +'<p class="pidc">'+(img?"Vérifie que c'est bien le produit que tu tiens."
+      :"Aucune photo dans la base : rien ne permet de vérifier à l'œil que cette fiche est la bonne.")+"</p>"
+    +"</div></div>";
+  if(!img&&p.code)h+='<p class="muted pidl"><a href="'+OFF+'/cgi/product.pl?type=edit&code='
+    +encodeURIComponent(p.code)+'" rel="noopener">Ajouter une photo à Open Food Facts</a></p>';
+  return h;
+}
+
 function rendreProduit(p){
   if(enqActif()&&!ENQ_REP){
     poser(blocEnquete(p));
@@ -625,10 +643,8 @@ function rendreProduit(p){
   let h=blocEnqueteBilan(p);
 
   const img=p.image_front_small_url||p.image_small_url||"";
-  h+='<section class="bloc prod b-prod"><h2>'+esc(nom)+"</h2>";
-  if(img)h+='<img class="vign" src="'+esc(img)+'" alt="" loading="lazy">';
   const mk=[p.brands,p.quantity].filter(Boolean).join(" · ");
-  if(mk)h+='<p class="mk">'+esc(mk)+"</p>";
+  h+='<section class="bloc prod b-prod">'+idProduit(p,nom,mk);
   h+='<p class="accr">'+esc(accroche(p,r,estBoisson(p)?SEUILS.boisson:SEUILS.solide))+"</p>";
   h+=blocCles(p);
   h+="</section>";
