@@ -95,6 +95,29 @@ asymétrie est affichée dans l'application, et non dissimulée.
 
 ---
 
+### 2.2 Aucun déclenchement par région d'origine
+
+L'application n'affiche jamais, sur un produit, un fait établi contre des tiers
+au motif que le produit vient de la même région. Croiser une origine régionale
+avec des condamnations prononcées dans cette région reviendrait à imputer à tous
+les producteurs le comportement de quelques-uns, alors que la majorité des
+procédures y aboutit à un classement sans suite et que la surreprésentation d'un
+secteur dans les poursuites traduit souvent un effort de détection plus intense,
+et non une prévalence plus forte. C'est une accusation par voisinage
+géographique, et elle est interdite ici.
+
+Les faits établis par une juridiction ou une autorité publique sur les
+conditions de travail agricole sont donc présentés dans une page documentaire
+distincte, chacun avec son périmètre exact — quel lieu, quelles années, quelle
+filière — et ce que la décision ne dit pas. Aucun n'est apposé sur un article en
+rayon.
+
+Pour rattacher une information sur les conditions de travail à un produit
+précis, la seule voie admise est la certification vérifiée au niveau de
+l'entreprise : un fait positif, attribué, et demandé par celui qu'il engage.
+
+---
+
 ### 2.1 Le rattachement d'une marque à un groupe
 
 Aucune mise en cause ne s'affiche sans que la marque scannée ait été reliée à
