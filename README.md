@@ -62,4 +62,17 @@ voir [CHARTE.md](CHARTE.md). Elle est contraignante.
 
 ## Licence
 
-Code sous licence MIT. Données produits sous ODbL (Open Food Facts).
+Deux licences, parce qu'il y a deux choses de nature différente.
+
+- **Le code** est sous **GNU AGPL v3 ou ultérieure** (`LICENSE`). Qui déploie une
+  version modifiée accessible par le réseau doit en publier le code source.
+- **Les fiches, la charte et les textes affichés** sont sous **CC BY-SA 4.0**
+  (`LICENSE-CONTENU.txt`) : reprise libre, à condition de citer et de partager
+  à l'identique.
+
+Le détail de ce que couvre chaque licence, et pourquoi ce choix, dans
+[LICENCES.md](LICENCES.md).
+
+Les données produits restent sous **ODbL** et les photos sous **CC BY-SA**,
+licences d'Open Food Facts. Les composants embarqués gardent les leurs :
+voir [vendor/README.md](vendor/README.md).
