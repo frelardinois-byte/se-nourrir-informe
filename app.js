@@ -259,6 +259,14 @@ function calcPrix(){
 
 /* ---------- alternatives du meme rayon ---------- */
 const ORDRE={a:1,b:2,c:3,d:4,e:5};
+function fetchT(url,ms){
+  return new Promise((ok,ko)=>{
+    let fini=false;
+    const t=setTimeout(()=>{if(!fini){fini=true;ko(new Error("delai depasse"))}},ms);
+    fetch(url,{headers:{Accept:"application/json"}}).then(r=>{if(!fini){fini=true;clearTimeout(t);ok(r)}})
+      .catch(e=>{if(!fini){fini=true;clearTimeout(t);ko(e)}});
+  });
+}
 async function alternatives(p){
   const cats=(p.categories_tags||[]).filter(c=>c.startsWith("en:"));
   if(!cats.length)return '<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">La catégorie de ce produit n\'est pas renseignée dans Open Food Facts : impossible de chercher des équivalents.</p></section>';
@@ -268,15 +276,14 @@ async function alternatives(p){
   const mieux=["a","b","c","d","e"].slice(0,ns-1).join("|"),
         nAdd=(p.additives_tags||[]).length;
   // de la categorie la plus precise vers la plus generale
-  const essais=cats.slice().reverse().slice(0,3).map(c=>c.replace(/^en:/,""));
+  const essais=cats.slice().reverse().slice(0,2).map(c=>c.replace(/^en:/,""));
   let lot=[],erreur=false;
   for(const slug of essais){
     let d;
     try{
-      const r=await fetch("https://world.openfoodfacts.org/api/v2/search?categories_tags_en="+encodeURIComponent(slug)
+      const r=await fetchT("https://world.openfoodfacts.org/api/v2/search?categories_tags_en="+encodeURIComponent(slug)
         +"&nutrition_grades_tags="+mieux
-        +"&fields=code,product_name,product_name_fr,brands,nutriscore_grade,nova_group,additives_n&page_size=24&sort_by=popularity_key",
-        {headers:{Accept:"application/json"}});
+        +"&fields=code,product_name,product_name_fr,brands,nutriscore_grade,nova_group,additives_n&page_size=24&sort_by=popularity_key",12000);
       if(!r.ok){erreur=true;continue}
       d=await r.json();
     }catch(e){erreur=true;continue}
@@ -408,7 +415,7 @@ function rendreProduit(p){
     r.mel.forEach((m,j)=>{h+=fiche(m,"m"+j)});
     h+="</section>";
   }
-  h+='<div id="alts"></div>';
+  h+='<div id="alts"><section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted" id="altwait">Recherche dans la même catégorie\u2026</p></section></div>';
   h+='<section class="bloc b-pan2"><div class="brow"><button class="b2" id="addpan" style="flex:1">Ajouter au panier</button></div></section>';
   if(n)h+=liste(tous);
   h+=blocOrigine(p);
@@ -476,7 +483,13 @@ function brancherProduit(p){
   PRODUIT=p;
   const b=document.getElementById("addpan");
   if(b)b.addEventListener("click",()=>{panierAjouter(p);b.textContent="Ajouté au panier";b.disabled=true});
-  alternatives(p).then(html=>{const z=document.getElementById("alts");if(z&&html){z.innerHTML=html;appliquerMode()}});
+  alternatives(p).then(html=>{
+    const z=document.getElementById("alts");
+    if(z){z.innerHTML=html||'<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">Rien à comparer pour ce produit.</p></section>';appliquerMode()}
+  }).catch(e=>{
+    const z=document.getElementById("alts");
+    if(z)z.innerHTML='<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">La recherche a échoué : '+esc(String(e&&e.message||e))+".</p></section>";
+  });
 }
 
 const CACHES=[".b-fich",".b-lab",".b-ori",".b-eco",".b-fia","details.plus"];
