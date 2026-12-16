@@ -83,9 +83,17 @@ const NSCOL={a:"#038141",b:"#85bb2f",c:"#fecb02",d:"#ee8100",e:"#e63e11"};
 const ECOCOL={"a-plus":"#026b36",a:"#038141",b:"#85bb2f",c:"#fecb02",d:"#ee8100",e:"#e63e11",f:"#b11f0e"};
 
 const SEUILS={
-  solide:{fat:[3,17.5],sat:[1.5,5],sug:[5,22.5],sel:[.3,1.5]},
-  boisson:{fat:[1.5,8.75],sat:[.75,2.5],sug:[2.5,11.25],sel:[.3,1.5]}
+  solide:{fat:[3,17.5,40],sat:[1.5,5,20],sug:[5,22.5,60],sel:[.3,1.5,3]},
+  boisson:{fat:[1.5,8.75,20],sat:[.75,2.5,10],sug:[2.5,11.25,30],sel:[.3,1.5,3]}
 };
+function num(v){return String(Math.round(v*100)/100).replace(".",",")}
+function jauge(v,s){
+  if(v==null||isNaN(v)||!s)return "";
+  const[a,b,m]=s,pa=100*a/m,pb=100*b/m,pos=Math.min(100,Math.max(0,100*v/m));
+  return '<div class="barw"><div class="bar" style="background:linear-gradient(90deg,#2e7d4f 0 '+pa+'%,#c77a2b '+pa+'% '+pb+'%,#b23a2b '+pb+'% 100%)">'
+    +'<span class="cur" style="left:calc('+pos+'% - 2px)"></span></div>'
+    +'<div class="ech"><span style="left:'+pa+'%">'+num(a)+'</span><span style="left:'+pb+'%">'+num(b)+'</span></div></div>';
+}
 function niveauNut(v,s){if(v==null||isNaN(v))return null;return v<=s[0]?"bas":v<=s[1]?"moy":"haut"}
 const MOT={bas:"faible",moy:"moyen",haut:"élevé"};
 
@@ -111,18 +119,18 @@ function blocNutrition(p){
   else h+='<div class="nsb x">non<br>calculé</div>';
   h+='<div class="nsl"><b>Nutri-Score</b><span>'+(NSNOTE[ns]||"données nutritionnelles incomplètes dans la base")+"</span></div></div>";
   const lignes=[
-    ["Calories",kcal,"kcal",null],
-    ["Matières grasses",fat,"g",niveauNut(fat,S.fat)],
-    ["dont acides gras saturés",sat,"g",niveauNut(sat,S.sat)],
-    ["Sucres",sug,"g",niveauNut(sug,S.sug)],
-    ["Sel",sel,"g",niveauNut(sel,S.sel)]
+    ["Calories",kcal,"kcal",null,null],
+    ["Matières grasses",fat,"g",niveauNut(fat,S.fat),S.fat],
+    ["dont acides gras saturés",sat,"g",niveauNut(sat,S.sat),S.sat],
+    ["Sucres",sug,"g",niveauNut(sug,S.sug),S.sug],
+    ["Sel",sel,"g",niveauNut(sel,S.sel),S.sel]
   ];
-  if(fib!=null)lignes.push(["Fibres",fib,"g",null]);
-  if(pro!=null)lignes.push(["Protéines",pro,"g",null]);
+  if(fib!=null)lignes.push(["Fibres",fib,"g",null,null]);
+  if(pro!=null)lignes.push(["Protéines",pro,"g",null,null]);
   let aucune=true;
-  for(const [nom,val,unite,niv] of lignes){
+  for(const [nom,val,unite,niv,seuil] of lignes){
     if(val!=null)aucune=false;
-    h+='<div class="nut"><span class="nd d-'+(niv||"neutre")+'"></span><span class="nn">'+nom+'</span><span class="nv">'+fmt(val,unite)+'</span><span class="nq">'+(niv?MOT[niv]:"")+"</span></div>";
+    h+='<div class="nut"><div class="nutop"><span class="nd d-'+(niv||"neutre")+'"></span><span class="nn">'+nom+'</span><span class="nv">'+fmt(val,unite)+'</span><span class="nq">'+(niv?MOT[niv]:"")+"</span></div>"+jauge(val,seuil)+"</div>";
   }
   if(aucune)h+='<p class="muted" style="padding-top:12px">Open Food Facts ne connaît pas encore le tableau nutritionnel de ce produit.</p>';
   else h+='<p class="muted" style="padding-top:12px">Valeurs pour '+u+". Les niveaux faible, moyen et élevé suivent les seuils officiels de l'agence britannique de sécurité alimentaire, la référence utilisée par les étiquetages en feu tricolore. Les calories n'ont pas de seuil : elles dépendent de la portion et du reste de la journée.</p>";
