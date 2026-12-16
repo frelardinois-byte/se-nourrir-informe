@@ -30,6 +30,16 @@ header h1 .mk{width:47px;height:37px;flex:none;display:block}
 header p{color:var(--ink2);font-size:15px;margin:11px auto 0;max-width:34ch}
 header p.devise{font-style:italic;font-size:16px;color:var(--ink2);max-width:30ch;line-height:1.5}
 header details.plus{text-align:left;font-size:15px;max-width:34ch;margin:10px auto 0}
+header details.plus.zexp{text-align:left;font-size:15px;max-width:34ch;margin:18px auto 0;background:var(--card);border:1.5px solid var(--line);border-radius:13px;padding:0 15px}
+header .zexp>summary{padding:13px 0;gap:11px;align-items:flex-start}
+header .zexp>summary::before{margin-top:1px}
+header .zexp .zw{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+header .zexp .zt{line-height:1.45;color:var(--ink)}
+header .zexp .zs{font-size:12.5px;color:var(--ink3)}
+header .zexp[open] .zs{display:none}
+header .zexp .dc{padding-bottom:13px}
+@media(hover:hover){header .zexp:hover{border-color:var(--ink3)}}
+
 header .intent{font-size:14px;line-height:1.55;margin-top:11px;padding-top:11px;border-top:1px solid var(--line);color:var(--ink3)}
 
 .panel{background:var(--card);border:none;border-radius:14px;padding:16px;margin-bottom:14px}
@@ -228,7 +238,7 @@ body[data-mode="rapide"] #res .b-fich,body[data-mode="rapide"] #res .b-lab,body[
 <header>
 <h1><svg class="mk" viewBox="0 0 128 100" aria-hidden="true" focusable="false"><circle cx="40" cy="50" r="34" fill="#c2543f"></circle><rect x="54" y="18" width="64" height="64" rx="9" fill="none" stroke="#f7e6cf" stroke-width="6"></rect></svg><span>Ethiket</span></h1>
 <p class="devise">Un produit scanné, ce qu'on en sait et à quel point on le sait</p>
-<details class="plus"><summary>Ce que fait cette application, et ce qu'elle ne fait pas</summary><div class="dc">
+<details class="plus zexp"><summary><span class="zw"><span class="zt">Ce que fait cette application, et ce qu'elle ne fait pas</span><span class="zs">En savoir plus</span></span></summary><div class="dc">
 <p>Elle ne dit pas si un produit est bon ou mauvais. Elle montre ce qui est établi, ce qui est probable, ce qui n'est qu'un signal, et d'où vient chaque affirmation.</p>
 <p>Le volet éthique s'en tient pour l'instant aux procédures officielles documentées : il s'étoffera.</p>
 </div></details>
