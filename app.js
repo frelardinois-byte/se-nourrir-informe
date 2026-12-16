@@ -88,10 +88,6 @@ function ficheDeCode(code){
   }
   return null;
 }
-function familleAdditif(code){
-  const a=ficheDeCode(code);
-  return a?(a.fam||"").split(",")[0].trim().toLowerCase():"";
-}
 function listeAdditifs(p){
   const t=(p.additives_tags||[]).map(x=>String(x).replace(/^[a-z]{2}:/,""));
   if(!t.length)return "";
@@ -420,12 +416,12 @@ function blocEthique(p){
     h+='<div class="eco"><div class="ecb" style="background:'+ECOCOL[eco]+(eco==="c"?";color:#1a1a1a":"")+'">'+eco.toUpperCase().replace("-PLUS","+")+'</div><div class="nsl"><b>Green-Score</b><span>impact environnemental estimé, de A+ à F, calculé par Open Food Facts à partir d\'analyses de cycle de vie</span></div></div>';
   }
   h+='<div class="kpi">';
-  h+='<div class="kp"><b style="font-size:18px;color:'+(bio?"#2e7d4f":"var(--ink3)")+'">'+(bio?"Oui":"Non")+'</b><span>bio certifié</span></div>';
-  h+='<div class="kp"><b style="font-size:18px;color:'+(eq?"#2e7d4f":"var(--ink3)")+'">'+(eq?"Oui":"Non")+'</b><span>commerce équitable</span></div>';
+  h+='<div class="kp"><b style="font-size:18px">'+(bio?"Oui":"Non")+'</b><span>bio certifié</span></div>';
+  h+='<div class="kp"><b style="font-size:18px">'+(eq?"Oui":"Non")+'</b><span>commerce équitable</span></div>';
   h+="</div>";
   if(palme)h+='<p class="muted">'+palme+". L'huile de palme non certifiée est l'un des principaux moteurs de la déforestation.</p>";
 
-  h+=plus("Ce que cette application ne dit pas, et pourquoi","<p>Les conditions de travail dans la filière, le bien-être animal et les pratiques du groupe propriétaire ne sont pas affichés. Des classements existent pour les grandes entreprises, mais ils portent sur des groupes entiers et mesurent surtout ce que ces groupes publient d'eux-mêmes. Les attribuer à un pot ou à un paquet précis serait une accusation mal fondée.</p><p>Des campagnes de boycott existent aussi contre certains fabricants. Elles ne sont pas affichées ici, pour deux raisons. D'abord, relier une marque à son groupe propriétaire est aujourd'hui peu fiable : les bases ouvertes sont incomplètes et ne suivent pas les rachats. Ensuite, ces campagnes répondent à des motifs très différents, et les présenter pêle-mêle reviendrait à prendre parti sans le dire.</p><p>Ce qui pourra être affiché plus tard, ce sont les procédures officielles, avec qui porte l'accusation, à quelle date, où en est la procédure, et la réponse de l'entreprise.</p>");
+  h+=plus("Ce que ce bloc ne couvre pas","<p>Ce bloc porte sur le produit : son label, son empreinte estimée, la présence d'huile de palme. Il ne dit rien du bien-être animal, pour lequel aucune donnée exploitable n'existe au niveau d'un article en rayon.</p>"+"<p>Ce que fait l'entreprise qui le vend est traité ailleurs, dans le bloc qui lui est consacré, et les conditions de travail agricole dans une page à part. Les deux obéissent à la même règle : rien n'est affiché sans décision d'une autorité publique, nommée et datée.</p>"+"<p>Les campagnes de boycott ne figurent nulle part dans l'application. Leur existence est un fait vérifiable, mais leurs motifs sont trop hétérogènes pour être présentés côte à côte sans prendre parti sans le dire.</p>");
   return h+"</section>";
 }
 
@@ -649,8 +645,7 @@ function rendreProduit(p){
   h+=blocCles(p);
   h+="</section>";
   h+=blocNutrition(p);
-  h+=blocEntreprise(p);
-  h+=blocPrix(p);
+
 
   if(sansIng){
     h+='<section class="bloc b-fia"><h2>Liste d\'ingrédients absente</h2><p class="muted">Open Food Facts ne connaît pas encore la liste d\'ingrédients de ce produit, donc aucun additif ne peut être repéré. Ce n\'est pas un bon signe de qualité, seulement une fiche incomplète. Recopie la liste à la main, ou photographie l\'étiquette dans l\'application Open Food Facts pour compléter la base.</p></section>';
@@ -666,10 +661,12 @@ function rendreProduit(p){
     h+="</section>";
   }
   h+='<div id="alts"><section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted" id="altwait">Recherche dans la même catégorie\u2026</p></section></div>';
-  h+='<section class="bloc b-pan2"><div class="brow"><button class="b2" id="addpan" style="flex:1">Ajouter au panier</button></div></section>';
+  h+=blocEntreprise(p);
   h+=blocOrigine(p);
   h+=blocLabels(p);
   h+=blocEthique(p);
+  h+=blocPrix(p);
+  h+='<section class="bloc b-pan2"><h2>Garder ce produit de côté</h2><p class="muted">Le panier garde la liste de ce que tu as scanné, pour comparer plus tard.</p><div class="brow"><button class="b2" id="addpan" style="flex:1">Ajouter au panier</button></div></section>';
   h+=pied(p);
   poser(h);
 }

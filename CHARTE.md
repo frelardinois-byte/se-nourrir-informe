@@ -65,82 +65,8 @@ Trois limites sont affichées en permanence : la dose est inconnue, les risques
 mesurés portent sur l'alimentation entière et non sur un produit isolé, et un
 niveau de preuve n'est pas un degré de gravité.
 
-### 2.0 Les cinq domaines
 
-Une mise en cause ne s'affiche que si elle relève de l'un de ces cinq domaines :
 
-1. **atteintes environnementales** ;
-2. **exploitation de la main-d'œuvre** ;
-3. **activités en territoire occupé**, quel que soit le territoire et quel que
-   soit l'occupant, dès lors que l'occupation est contraire au droit
-   international ;
-4. **atteintes aux consommateurs constatées par une autorité publique** —
-   ajouté le 16 décembre 2026 ;
-5. **autres crimes**.
-
-Le quatrième domaine a été ajouté après coup, et il faut dire pourquoi. Les
-entraves au commerce transfrontalier et les allégations trompeuses font payer
-plus cher, ou trompent sur ce que l'on achète. Ce sont des préjudices réels,
-subis par des gens réels, et constatés par une autorité publique au terme d'une
-procédure contradictoire. Les écarter revenait à retenir des manquements bien
-moins établis tout en ignorant les mieux prouvés.
-
-Sur le troisième domaine, le principe est symétrique mais les outils ne le sont
-pas, et la charte l'assume. Une seule base officielle d'entreprises existe, celle
-du Haut-Commissariat des Nations unies aux droits de l'homme, et elle ne couvre
-qu'une situation. Il n'en existe aucune pour le Sahara occidental, la Crimée ou
-les régions ukrainiennes occupées. Pour celles-là, c'est le contrôle de l'origine
-du produit qui s'applique, et l'application l'effectue pour les quatre. Cette
-asymétrie est affichée dans l'application, et non dissimulée.
-
----
-
-### 2.2 Aucun déclenchement par région d'origine
-
-L'application n'affiche jamais, sur un produit, un fait établi contre des tiers
-au motif que le produit vient de la même région. Croiser une origine régionale
-avec des condamnations prononcées dans cette région reviendrait à imputer à tous
-les producteurs le comportement de quelques-uns, alors que la majorité des
-procédures y aboutit à un classement sans suite et que la surreprésentation d'un
-secteur dans les poursuites traduit souvent un effort de détection plus intense,
-et non une prévalence plus forte. C'est une accusation par voisinage
-géographique, et elle est interdite ici.
-
-Les faits établis par une juridiction ou une autorité publique sur les
-conditions de travail agricole sont donc présentés dans une page documentaire
-distincte, chacun avec son périmètre exact — quel lieu, quelles années, quelle
-filière — et ce que la décision ne dit pas. Aucun n'est apposé sur un article en
-rayon.
-
-Pour rattacher une information sur les conditions de travail à un produit
-précis, la seule voie admise est la certification vérifiée au niveau de
-l'entreprise : un fait positif, attribué, et demandé par celui qu'il engage.
-
----
-
-### 2.1 Le rattachement d'une marque à un groupe
-
-Aucune mise en cause ne s'affiche sans que la marque scannée ait été reliée à
-son groupe propriétaire **sur une source institutionnelle datée** : un communiqué
-de transaction, un rapport annuel, ou une décision d'autorité publique. Le site
-institutionnel d'un groupe ne suffit pas à lui seul lorsqu'il ne porte pas de
-date, car il peut être périmé.
-
-La date de cette vérification est **affichée dans l'application**, au niveau de
-la marque et non du groupe. Passé un an sans nouvelle vérification, elle
-s'affiche comme ancienne.
-
-Une marque dont le rattachement n'a pas pu être vérifié **n'apparaît pas**. Elle
-n'est pas affichée avec une réserve : elle est absente. Les cessions et rachats
-sont fréquents, et une table périmée ferait dire à l'application des choses
-fausses sur des entreprises réelles — ce qui serait plus grave que de se taire.
-
-Pour une marque de distributeur, le groupe est l'enseigne. Le fabricant réel
-n'est pas public et change par appel d'offres : l'absence de dossier chez une
-enseigne ne dit donc rien de qui a fabriqué le produit, et l'application doit
-l'écrire.
-
----
 
 ### 3.1 Les deux lectures, jamais combinées
 
@@ -193,16 +119,84 @@ sont pas.
 
 ## 4. Volet mises en cause
 
-### 4.1 Domaines couverts
+### 4.1 Les cinq domaines
 
-Quatre, et aucun autre :
+Une mise en cause ne s'affiche que si elle relève de l'un de ces cinq domaines :
 
-1. atteintes à l'environnement ;
-2. exploitation de la main-d'œuvre ;
-3. origine en territoire occupé, quel que soit le territoire ;
-4. autres infractions graves établies contre les personnes ou les consommateurs.
+1. **atteintes environnementales** ;
+2. **exploitation de la main-d'œuvre** ;
+3. **activités en territoire occupé**, quel que soit le territoire et quel que
+   soit l'occupant, dès lors que l'occupation est contraire au droit
+   international ;
+4. **atteintes aux consommateurs constatées par une autorité publique** —
+   ajouté le 16 décembre 2026 ;
+5. **autres crimes**.
 
-### 4.2 Les six mentions obligatoires
+Le quatrième domaine a été ajouté après coup, et il faut dire pourquoi. Les
+entraves au commerce transfrontalier et les allégations trompeuses font payer
+plus cher, ou trompent sur ce que l'on achète. Ce sont des préjudices réels,
+subis par des gens réels, et constatés par une autorité publique au terme d'une
+procédure contradictoire. Les écarter revenait à retenir des manquements bien
+moins établis tout en ignorant les mieux prouvés.
+
+Sur le troisième domaine, le principe est symétrique mais les outils ne le sont
+pas, et la charte l'assume. Une seule base officielle d'entreprises existe, celle
+du Haut-Commissariat des Nations unies aux droits de l'homme, et elle ne couvre
+qu'une situation. Il n'en existe aucune pour le Sahara occidental, la Crimée ou
+les régions ukrainiennes occupées. Pour celles-là, c'est le contrôle de l'origine
+du produit qui s'applique, et l'application l'effectue pour les quatre. Cette
+asymétrie est affichée dans l'application, et non dissimulée.
+
+---
+
+### 4.2 Le rattachement d'une marque à un groupe
+
+Aucune mise en cause ne s'affiche sans que la marque scannée ait été reliée à
+son groupe propriétaire **sur une source institutionnelle datée** : un communiqué
+de transaction, un rapport annuel, ou une décision d'autorité publique. Le site
+institutionnel d'un groupe ne suffit pas à lui seul lorsqu'il ne porte pas de
+date, car il peut être périmé.
+
+La date de cette vérification est **affichée dans l'application**, au niveau de
+la marque et non du groupe. Passé un an sans nouvelle vérification, elle
+s'affiche comme ancienne.
+
+Une marque dont le rattachement n'a pas pu être vérifié **n'apparaît pas**. Elle
+n'est pas affichée avec une réserve : elle est absente. Les cessions et rachats
+sont fréquents, et une table périmée ferait dire à l'application des choses
+fausses sur des entreprises réelles — ce qui serait plus grave que de se taire.
+
+Pour une marque de distributeur, le groupe est l'enseigne. Le fabricant réel
+n'est pas public et change par appel d'offres : l'absence de dossier chez une
+enseigne ne dit donc rien de qui a fabriqué le produit, et l'application doit
+l'écrire.
+
+---
+
+### 4.3 Aucun déclenchement par région d'origine
+
+L'application n'affiche jamais, sur un produit, un fait établi contre des tiers
+au motif que le produit vient de la même région. Croiser une origine régionale
+avec des condamnations prononcées dans cette région reviendrait à imputer à tous
+les producteurs le comportement de quelques-uns, alors que la majorité des
+procédures y aboutit à un classement sans suite et que la surreprésentation d'un
+secteur dans les poursuites traduit souvent un effort de détection plus intense,
+et non une prévalence plus forte. C'est une accusation par voisinage
+géographique, et elle est interdite ici.
+
+Les faits établis par une juridiction ou une autorité publique sur les
+conditions de travail agricole sont donc présentés dans une page documentaire
+distincte, chacun avec son périmètre exact — quel lieu, quelles années, quelle
+filière — et ce que la décision ne dit pas. Aucun n'est apposé sur un article en
+rayon.
+
+Pour rattacher une information sur les conditions de travail à un produit
+précis, la seule voie admise est la certification vérifiée au niveau de
+l'entreprise : un fait positif, attribué, et demandé par celui qu'il engage.
+
+---
+
+### 4.4 Les six mentions obligatoires
 
 Aucune entrée n'est affichée si l'une manque :
 
@@ -216,7 +210,7 @@ Aucune entrée n'est affichée si l'une manque :
    publiquement, et seulement si c'est vrai ;
 6. **le lien vers la source primaire**.
 
-### 4.3 Règles de prudence
+### 4.5 Règles de prudence
 
 **Le fait appartient au groupe, jamais au produit.** Il ne s'affiche que si le
 rattachement de la marque au groupe est vérifié et daté, et il est présenté comme
@@ -234,7 +228,7 @@ précision qu'elle ne vaut pas certificat de conformité.
 **Présomption d'innocence** rappelée pour toute procédure non close. Une mise en
 examen n'est pas une condamnation ; une transaction n'est pas un aveu.
 
-### 4.4 Territoires occupés
+### 4.6 Territoires occupés
 
 La règle vaut partout, mais le droit n'est pas homogène et l'application le dit
 plutôt que de feindre la symétrie :
