@@ -20,16 +20,51 @@ const NIV={1:{t:"Établi",c:"n1",d:"reconnu par une autorité publique"},2:{t:"C
 function plus(t,c){return '<details class="plus"><summary>'+t+'</summary><div class="dc">'+c+"</div></details>"}
 function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 
+/* ---- Second axe : ce qui est en jeu. Jamais fusionné avec le niveau de preuve. ---- */
+function enjeuxDe(o){
+  if(typeof ENJEUX==="undefined"||!o||!o.k)return null;
+  const e=ENJEUX[o.k[0]];
+  if(!e)return null;
+  const anses=(typeof ANSES_INT!=="undefined")&&o.k.some(k=>ANSES_INT.indexOf(k)>=0);
+  return {enj:e.enj||[],txt:e.txt||"",anses:anses};
+}
+/* Étiquettes pour un code précis. Une fiche de regroupement hétérogène (het)
+   ne transmet jamais ses étiquettes à ses codes : seule une entrée ENJ_CODE le fait. */
+function enjeuxPourCode(code,ficheDuCode){
+  const c=String(code).toLowerCase();
+  if(typeof ENJ_CODE!=="undefined"&&ENJ_CODE[c])return ENJ_CODE[c];
+  if(!ficheDuCode||typeof ENJEUX==="undefined")return [];
+  const e=ENJEUX[ficheDuCode.k[0]];
+  if(!e||e.het)return [];
+  return e.enj||[];
+}
+const ANSES_TXT="L'ANSES range cet additif parmi ses \u00ab additifs d'int\u00e9r\u00eat \u00bb (rapport Oqali, valid\u00e9 le 6 septembre 2019). Quatre crit\u00e8res y conduisent : une dose d\u00e9pass\u00e9e par une partie des consommateurs, une dose fix\u00e9e sans quantit\u00e9 maximale d'incorporation, une dose abaiss\u00e9e apr\u00e8s r\u00e9\u00e9valuation de l'EFSA entre 2011 et 2015, ou l'existence av\u00e9r\u00e9e d'au moins une dimension nanom\u00e9trique. Le drapeau signale un additif \u00e0 suivre, pas un additif plus grave.";
+function blocEnjeu(o){
+  const e=enjeuxDe(o);
+  if(!e)return "";
+  let h='<h4>Ce qui est en jeu</h4>';
+  if(e.enj.length)h+='<p class="enjl">'+e.enj.map(x=>'<span class="enjt">'+esc(x)+'</span>').join("")+'</p>';
+  if(e.txt)h+="<p>"+esc(e.txt)+"</p>";
+  if(e.anses)h+='<p class="ans">'+esc(ANSES_TXT)+"</p>";
+  const defs=e.enj.filter(x=>typeof ENJ_VOC!=="undefined"&&ENJ_VOC[x])
+    .map(x=>"<p><b>"+esc(x)+"</b> &mdash; "+esc(ENJ_VOC[x])+"</p>").join("");
+  if(defs)h+=plus("Ce que veulent dire ces mots",defs);
+  return h;
+}
+
 function fiche(o,i){
   const n=NIV[o.niv];
+  const ej=enjeuxDe(o);
+  const lgn=(ej&&ej.enj.length)?'<span class="fe">En jeu : '+ej.enj.map(esc).join(" &middot; ")+"</span>":"";
   return `<article class="f f${o.niv}">
   <button class="fh" aria-expanded="false" data-i="${i}">
     <span class="pa pa-${n.c}" aria-hidden="true"></span>
-    <span class="ft"><span class="fn">${esc(o.nom)}</span><span class="fl">${n.t}${o.fam?" &middot; "+esc(o.fam).toLowerCase():""}</span></span>
+    <span class="ft"><span class="fn">${esc(o.nom)}</span><span class="fl">${n.t}${o.fam?" &middot; "+esc(o.fam).toLowerCase():""}</span>${lgn}</span>
     <span class="fc" aria-hidden="true">+</span>
   </button>
   <div class="fb" hidden>
     <h4>Ce que c'est</h4><p>${esc(o.quoi)}</p>
+    ${blocEnjeu(o)}
     <h4>Ce qui est associé</h4><p>${esc(o.assoc)}</p>
     <h4>Pourquoi ce niveau</h4><p>${esc(o.pourquoi)}</p>
     <h4>Qui a financé l'étude</h4><p>${esc(o.fin)}</p>

@@ -80,19 +80,26 @@ function texteIng(p){
 }
 
 
-function familleAdditif(code){
-  const c=code.toLowerCase();
+function ficheDeCode(code){
+  const c=String(code).toLowerCase();
   for(const a of (typeof ADDITIFS!=="undefined"?ADDITIFS:[])){
-    if(a.k.some(k=>k===c))return (a.fam||"").split(",")[0].trim().toLowerCase();
+    if(a.k.some(k=>k===c))return a;
   }
-  return "";
+  return null;
+}
+function familleAdditif(code){
+  const a=ficheDeCode(code);
+  return a?(a.fam||"").split(",")[0].trim().toLowerCase():"";
 }
 function listeAdditifs(p){
   const t=(p.additives_tags||[]).map(x=>String(x).replace(/^[a-z]{2}:/,""));
   if(!t.length)return "";
   return t.map(c=>{
-    const f=familleAdditif(c);
-    return "<span class=\"adx\">"+c.toUpperCase()+(f?' <span class="adf">'+esc(f)+"</span>":"")+"</span>";
+    const a=ficheDeCode(c),f=a?(a.fam||"").split(",")[0].trim().toLowerCase():"";
+    const et=enjeuxPourCode(c,a);
+    const e='<span class="ade">'+(et.length?et.map(esc).join(" &middot; "):"Non renseign\u00e9")+"</span>";
+    return '<span class="adx adx2">'+'<span class="adc">'+esc(String(c).toUpperCase())
+      +(f?' <span class="adf">'+esc(f)+"</span>":"")+"</span>"+e+"</span>";
   }).join("");
 }
 const NSCOL={a:"#038141",b:"#85bb2f",c:"#fecb02",d:"#ee8100",e:"#e63e11"};
@@ -468,7 +475,8 @@ function bandeau(tous,n){
   (n3?'<span class="tv"><span class="pa pa-n3"></span>'+n3+" à confirmer</span>":"")+"</div></section>";
 }
 function liste(tous){
-  let h='<section class="bloc b-fich"><h2>Ce que l\'on sait de chaque marqueur</h2><p class="muted">Classés du plus établi au plus incertain. Touche une ligne pour tout lire.</p>'+LEGENDE;
+  let h='<section class="bloc b-fich"><h2>Ce que l\'on sait de chaque marqueur</h2><p class="muted">Deux lectures par marqueur : à quel point c\'est établi, et ce qui est en cause. Touche une ligne pour tout lire.</p>'+LEGENDE
+    +plus("Pourquoi deux lectures et aucune note",(typeof ENJ_POURQUOI!=="undefined"?"<p>"+esc(ENJ_POURQUOI)+"</p>":""));
   tous.forEach((o,j)=>{h+=fiche(o,j)});
   return h+"</section>";
 }

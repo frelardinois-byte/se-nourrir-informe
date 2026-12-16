@@ -52,6 +52,53 @@ Trois limites sont affichées en permanence : la dose est inconnue, les risques
 mesurés portent sur l'alimentation entière et non sur un produit isolé, et un
 niveau de preuve n'est pas un degré de gravité.
 
+### 3.1 Les deux lectures, jamais combinées
+
+L'application distingue en permanence **à quel point une chose est établie** et
+**ce qui est en cause**. Ce sont deux questions différentes : un signal faible
+portant sur un cancer et une certitude portant sur un inconfort digestif ne se
+valent pas, et une application qui les afficherait de la même manière tromperait
+son lecteur.
+
+Le niveau de preuve est gradué en trois crans et porte une pastille colorée.
+L'enjeu ne l'est pas : il est énoncé par des **faits attribués à une autorité
+nommée et datée**, sans couleur, sans gradation et sans chiffre. Les deux
+lectures sont affichées côte à côte et ne sont **jamais additionnées, pondérées
+ni résumées en une note unique**.
+
+Cette règle n'est pas un choix de style. Aucune autorité publique ne publie
+d'échelle de gravité des additifs : ni l'EFSA, qui rend des avis substance par
+substance, ni la Commission européenne, dont le seul classement est un ordre de
+passage pour la réévaluation, ni l'ANSES. La FDA publie un score de priorisation
+mais précise elle-même qu'il n'évalue pas si une substance présente un risque
+pour la santé publique. Toute note de gravité serait donc la nôtre, puisque la
+pondération entre un cancer possible et un inconfort digestif n'est publiée par
+personne.
+
+Quatre règles en découlent, qui s'imposent à toute évolution de l'application.
+
+**L'auteur de chaque énoncé est nommé dans la ligne même**, pas en note de bas de
+page. C'est ce qui remplace la note : le lecteur gradue lui-même parce qu'il voit
+qui parle, et à quel titre.
+
+**Aucun mot n'est attribué à une autorité qui ne l'a pas employé.** L'application
+n'écrit jamais qu'un additif présente « un risque élevé selon l'EFSA » : l'EFSA
+ne classe rien ainsi. Elle écrit quel groupe de population dépasse quelle dose, à
+quel niveau de consommation, dans quel avis et à quelle date. Les résumés
+calculés par des tiers à partir des avis, y compris ceux d'Open Food Facts, ne
+sont jamais présentés comme la parole de l'agence.
+
+**Une mention réglementaire n'est pas une conclusion scientifique.** Quand le
+législateur impose un avertissement là où l'agence jugeait les indications
+limitées, l'application affiche les deux et dit lequel est lequel.
+
+**L'absence se dit en toutes lettres.** Une case vide serait lue comme un feu
+vert. L'application distingue quatre états qu'il serait fautif de confondre : une
+dose évaluée et non dépassée, une dose jugée inutile parce que la faible toxicité
+est établie, une dose impossible à fixer faute de données, et une absence de
+donnée dans notre base. Les deux premiers sont rassurants, les deux autres ne le
+sont pas.
+
 ---
 
 ## 4. Volet mises en cause
@@ -146,7 +193,9 @@ n'existe pas.
 ## 6. Ce que l'application ne fait jamais
 
 - aucune note globale, aucun score agrégé ;
-- aucun code couleur sur les volets mises en cause et pratiques vertueuses ;
+- aucune note de gravité, et aucune combinaison du niveau de preuve avec l'enjeu ;
+- aucun code couleur sur l'enjeu, ni sur les volets mises en cause et pratiques
+  vertueuses ;
 - aucun appel au boycott, ni direct ni déguisé ; l'application peut rapporter
   qu'une organisation nommée en appelle à un, elle n'en appelle jamais elle-même ;
 - jamais le mot « crime » de son propre chef : elle écrit ce qui a été décidé,
