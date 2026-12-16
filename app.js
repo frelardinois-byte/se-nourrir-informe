@@ -524,8 +524,13 @@ function blocEntreprise(p){
       +'<p class="dosr"><b>Ce que cela ne dit pas.</b> '+esc(x.r)+"</p>"
       +'<p class="dossrc">Source : <a href="'+esc(x.u)+'" rel="noopener">'+esc(x.s)+"</a></p></article>").join("");
   }
+  if(typeof TERR_NOTE!=="undefined"){
+    h+=plus("Territoires occupés",
+      TERR_NOTE.split("\n\n").map(x=>"<p>"+esc(x)+"</p>").join("")
+      +'<p class="dossrc">Source : <a href="'+esc(TERR_SRC.u)+'" rel="noopener">'+esc(TERR_SRC.t)+"</a></p>");
+  }
   h+=plus("Nos règles sur ce volet",
-    "<p>Quatre domaines seulement : atteintes environnementales, exploitation de la main-d'œuvre, activités en territoire occupé, et autres crimes. Le droit de la concurrence n'en fait pas partie, donc les amendes pour entente ou abus de position dominante ne sont pas affichées ici, si lourdes soient-elles.</p>"
+    "<p>Cinq domaines : atteintes environnementales, exploitation de la main-d'œuvre, activités en territoire occupé quel qu'il soit et par qui que ce soit, atteintes aux consommateurs constatées par une autorité, et autres crimes.</p>"
     +"<p>Le stade exact de chaque procédure est écrit. Une mise en examen n'est pas une condamnation, une transaction n'emporte pas reconnaissance de culpabilité, et un rejet pour incompétence n'est pas une absolution. Chaque dossier porte ce qu'il ne dit pas.</p>"
     +"<p>Les accusations d'organisations non gouvernementales ne figurent pas ici : elles ne sont pas des faits établis. Ethiket n'appelle jamais au boycott.</p>"
     +"<p>Un engagement vertueux ne compense aucun dossier, et aucun dossier n'annule un engagement. Les deux s'affichent côte à côte, sans solde.</p>");

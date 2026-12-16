@@ -62,10 +62,13 @@ const MARQUES=[
  n:"Rachat de JDE Peet's. Douwe Egberts, Senseo et Jacqmotte ne sont pas nommés dans le communiqué : leur rattachement n'est pas vérifié et ils sont volontairement absents d'Ethiket."}
 ];
 
-/* Les quatre domaines de la charte. Le droit de la concurrence n'en fait pas
-   partie : les décisions antitrust sont donc absentes, en attendant un
-   arbitrage explicite sur une éventuelle cinquième catégorie. */
-const DOM={env:"Environnement",trav:"Main-d'œuvre",terr:"Territoire occupé",autre:"Autre crime"};
+/* Les cinq domaines de la charte. Le cinquième, les atteintes aux
+   consommateurs constatées par une autorité, a été ajouté le 16 décembre 2026 :
+   une entrave au commerce qui fait payer plus cher est un préjudice réel,
+   constaté par une autorité publique, et il n'y avait pas de raison de
+   l'écarter alors que la charte retient des manquements bien moins établis. */
+const DOM={env:"Environnement",trav:"Main-d'œuvre",terr:"Territoire occupé",
+           conso:"Consommateurs",autre:"Autre crime"};
 
 /* st : le stade procédural exact. Jamais « condamné » hors condamnation. */
 const ST={
@@ -74,9 +77,25 @@ transac:"Transaction, sans reconnaissance de culpabilité",
 examen:"Mise en examen, instruction en cours",
 renvoi:"Renvoyé pour nouveau procès, aucune condamnation",
 mesure:"Mesure d'autorité administrative",
+condef:"Décision d'autorité, faits reconnus par l'entreprise",
+condec:"Décision d'autorité",
 rejet:"Action rejetée"};
 
 const DOSSIERS={
+"AB InBev":[
+ {dom:"conso",st:"condef",t:"Entrave à l'importation de Jupiler moins cher depuis les Pays-Bas",
+  d:"13 mai 2019",
+  q:"La Commission européenne a sanctionné un abus de position dominante au sens de l'article 102 du traité, commis du 9 février 2009 au 31 octobre 2016, par quatre pratiques : modifier l'emballage du Jupiler vendu aux Pays-Bas, notamment en retirant les mentions obligatoires en français, pour le rendre plus difficile à écouler en Belgique ; limiter les volumes livrés à un grossiste néerlandais ; refuser de fournir des produits clés à un détaillant belge s'il n'y renonçait pas ; et subordonner des promotions accordées à un détaillant néerlandais à ce qu'il ne les propose pas en Belgique. Amende de 200 409 000 €, après une réduction de 15 % pour coopération.",
+  r:"L'entreprise a expressément reconnu les faits et l'infraction, et proposé elle-même un remède : faire figurer pendant cinq ans les informations alimentaires obligatoires en français et en néerlandais sur tous ses emballages en Belgique, en France et aux Pays-Bas. C'est une décision administrative de la Commission, non un jugement pénal.",
+  s:"Commission européenne, communiqué IP/19/2488, affaire AT.40134",
+  u:"https://ec.europa.eu/commission/presscorner/api/files/document/print/en/ip_19_2488/IP_19_2488_EN.pdf"}],
+"Mondelez":[
+ {dom:"conso",st:"condec",t:"Entrave au commerce transfrontalier de chocolat, biscuits et café",
+  d:"23 mai 2024",
+  q:"La Commission européenne a sanctionné des pratiques empêchant les détaillants de s'approvisionner dans les États membres où les prix sont plus bas, ce qui permettait à l'entreprise de maintenir des prix élevés. Décision C(2024) 3313 final, rendue au titre des articles 101 et 102 du traité. Amende de 337,5 millions d'euros. Selon la Commission, le préjudice a porté sur les consommateurs, qui ont payé le chocolat, les biscuits et le café plus cher qu'ils n'auraient dû.",
+  r:"Décision administrative de la Commission, non un jugement pénal. Nous n'avons pas vérifié si un recours a été formé devant le Tribunal de l'Union européenne.",
+  s:"Commission européenne, communiqué IP/24/2727, affaire AT.40632",
+  u:"https://ec.europa.eu/commission/presscorner/detail/en/ip_24_2727"}],
 "Danone":[
  {dom:"env",st:"cond1",t:"Allégations environnementales trompeuses sur l'eau Volvic",
   d:"23 juin 2026",
@@ -133,3 +152,11 @@ const VERTUEUX={
  s:"Danone, communiqué de certification",
  u:"https://www.danone.com/fr/newsroom/communiques-de-presse/b-corp-full-certification.html"}]
 };
+
+/* Territoires occupés : ce qui existe comme liste officielle, et ce qui
+   n'existe pas. Le principe de la charte vaut pour tous les territoires
+   occupés ; les outils disponibles, eux, ne sont pas symétriques, et il faut
+   le dire plutôt que de laisser croire à une couverture inexistante. */
+const TERR_NOTE="Aucun des groupes rattachés dans Ethiket ne figure sur la base de données du Haut-Commissariat des Nations unies aux droits de l'homme recensant les entreprises actives dans les colonies israéliennes en Cisjordanie. Dans sa mise à jour du 25 septembre 2026, elle compte 214 entreprises de 11 pays, mais aucune multinationale de l'agroalimentaire : ses entrées alimentaires sont des producteurs israéliens, essentiellement des vins, des dattes et des produits frais, que l'on ne trouve en Belgique que dans des rayons spécialisés.\n\nPour les autres territoires occupés, aucune liste officielle d'entreprises n'existe, ni pour le Sahara occidental, ni pour la Crimée, ni pour les régions ukrainiennes occupées. L'Organisation internationale du travail n'en publie pas non plus. La règle d'Ethiket vaut pour tous les territoires occupés quels qu'ils soient et par qui que ce soit, mais les outils, eux, ne sont pas symétriques : pour ces situations, c'est le contrôle de l'origine du produit, et non du propriétaire de la marque, qui s'applique — et Ethiket l'effectue pour les quatre.";
+const TERR_SRC={t:"Haut-Commissariat des Nations unies aux droits de l'homme, mise à jour du 25 septembre 2026",
+ u:"https://www.ohchr.org/en/business/bhr-database"};

@@ -65,6 +65,36 @@ Trois limites sont affichées en permanence : la dose est inconnue, les risques
 mesurés portent sur l'alimentation entière et non sur un produit isolé, et un
 niveau de preuve n'est pas un degré de gravité.
 
+### 2.0 Les cinq domaines
+
+Une mise en cause ne s'affiche que si elle relève de l'un de ces cinq domaines :
+
+1. **atteintes environnementales** ;
+2. **exploitation de la main-d'œuvre** ;
+3. **activités en territoire occupé**, quel que soit le territoire et quel que
+   soit l'occupant, dès lors que l'occupation est contraire au droit
+   international ;
+4. **atteintes aux consommateurs constatées par une autorité publique** —
+   ajouté le 16 décembre 2026 ;
+5. **autres crimes**.
+
+Le quatrième domaine a été ajouté après coup, et il faut dire pourquoi. Les
+entraves au commerce transfrontalier et les allégations trompeuses font payer
+plus cher, ou trompent sur ce que l'on achète. Ce sont des préjudices réels,
+subis par des gens réels, et constatés par une autorité publique au terme d'une
+procédure contradictoire. Les écarter revenait à retenir des manquements bien
+moins établis tout en ignorant les mieux prouvés.
+
+Sur le troisième domaine, le principe est symétrique mais les outils ne le sont
+pas, et la charte l'assume. Une seule base officielle d'entreprises existe, celle
+du Haut-Commissariat des Nations unies aux droits de l'homme, et elle ne couvre
+qu'une situation. Il n'en existe aucune pour le Sahara occidental, la Crimée ou
+les régions ukrainiennes occupées. Pour celles-là, c'est le contrôle de l'origine
+du produit qui s'applique, et l'application l'effectue pour les quatre. Cette
+asymétrie est affichée dans l'application, et non dissimulée.
+
+---
+
 ### 2.1 Le rattachement d'une marque à un groupe
 
 Aucune mise en cause ne s'affiche sans que la marque scannée ait été reliée à
