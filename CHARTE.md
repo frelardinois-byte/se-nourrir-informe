@@ -130,7 +130,7 @@ Une mise en cause ne s'affiche que si elle relève de l'un de ces cinq domaines 
    international ;
 4. **atteintes aux consommateurs constatées par une autorité publique** —
    ajouté le 16 décembre 2026 ;
-5. **autres crimes**.
+5. **autres infractions graves établies contre les personnes ou les consommateurs**.
 
 Le quatrième domaine a été ajouté après coup, et il faut dire pourquoi. Les
 entraves au commerce transfrontalier et les allégations trompeuses font payer

@@ -6,7 +6,6 @@
    réelle. Voir CHARTE.md, section 4.
    Un rattachement non revérifié depuis plus d'un an s'affiche comme tel. */
 
-const GRP_VERIF="16 décembre 2026";
 
 /* v = date de vérification du rattachement. s = source institutionnelle. */
 const MARQUES=[
@@ -68,7 +67,7 @@ const MARQUES=[
    constaté par une autorité publique, et il n'y avait pas de raison de
    l'écarter alors que la charte retient des manquements bien moins établis. */
 const DOM={env:"Environnement",trav:"Main-d'œuvre",terr:"Territoire occupé",
-           conso:"Consommateurs",autre:"Autre crime"};
+           conso:"Consommateurs",autre:"Autre domaine"};
 
 /* st : le stade procédural exact. Jamais « condamné » hors condamnation. */
 const ST={

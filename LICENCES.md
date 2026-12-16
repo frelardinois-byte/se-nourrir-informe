@@ -7,7 +7,9 @@ nature différente : un logiciel, et un travail éditorial.
 
 Texte complet dans `LICENSE`.
 
-Concerne `index.html`, `app.js`, `moteur.js`, `manifest.json` et les scripts.
+Concerne `app.js`, `moteur.js`, `manifest.json`, les scripts de `tests/`, et la
+structure et les feuilles de style de `index.html`, `incertitudes.html` et
+`filieres.html`.
 
 Vous pouvez l'utiliser, l'étudier, le modifier et le redistribuer. Une seule
 contrepartie, mais elle est ferme : si vous déployez une version modifiée et
@@ -21,8 +23,14 @@ pour une application que l'on consulte sans l'installer.
 Texte complet dans `LICENSE-CONTENU.txt`, résumé lisible sur
 https://creativecommons.org/licenses/by-sa/4.0/deed.fr
 
-Concerne `CHARTE.md`, `data.js`, `enjeux.js`, `labels.js`, ce fichier, le
-`README.md`, et tous les textes affichés dans l'application.
+Concerne `CHARTE.md`, `data.js`, `enjeux.js`, `labels.js`, `groupes.js`, ce
+fichier, le `README.md`, et tous les textes affichés dans l'application, y
+compris ceux qui sont écrits à l'intérieur de `index.html`,
+`incertitudes.html` et `filieres.html`.
+
+Un même fichier peut donc relever des deux : son code de la première licence,
+ses textes de la seconde. C'est inhabituel mais exact, et cela vaut mieux que
+de ranger des fiches documentaires du côté du logiciel.
 
 Vous pouvez les reprendre, les traduire, les corriger et les diffuser, y
 compris en classe et y compris commercialement, à deux conditions : citer

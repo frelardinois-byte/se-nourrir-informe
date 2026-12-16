@@ -4,15 +4,19 @@
 et chaque marqueur d'ultra-transformation, **le niveau de preuve réel** de ce que
 l'on en sait.
 
-Elle ne donne pas de note globale. Elle sépare trois choses :
+Elle ne donne pas de note globale. Elle sépare quatre choses :
 
 1. **Les repères nutritionnels** : Nutri-Score en couleur, puis calories, matières
    grasses, acides gras saturés, sucres et sel, chacun en faible, moyen ou élevé
    selon les seuils de l'agence britannique de sécurité alimentaire (seuils
    adaptés automatiquement pour les boissons).
-2. **Le degré de transformation** : le groupe NOVA, le nombre d'additifs, et les
-   marqueurs détectés affichés un par un.
-3. **Les appels gradués à la précaution** : une pastille par marqueur, à trois niveaux.
+2. **Le degré de transformation** : le groupe NOVA tel qu'Open Food Facts le
+   publie, et à côté, distinctement, les marqueurs qu'Ethiket repère elle-même
+   dans la liste d'ingrédients. Quand les deux divergent, elle l'écrit.
+3. **Le niveau de preuve** : une pastille par marqueur, à trois niveaux. Elle
+   gradue **l'état de la connaissance**, pas la prudence à observer — un signal
+   mal établi peut porter sur une chose grave, et une chose bien établie peut
+   être bénigne. L'enjeu est dit séparément, en mots, sans couleur et sans note.
 4. **Bio, labels et environnement** : Green-Score, labels certifiés, huile de palme,
    origine déclarée, et ce que l'application se refuse à affirmer.
 

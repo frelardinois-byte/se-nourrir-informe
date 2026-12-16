@@ -230,7 +230,7 @@ const TERRITOIRES=[
 
 const AMBIGUS=[
 {cles:["israel","israël"],pays:"Israël",terr:"la Cisjordanie ou le plateau du Golan",
- texte:"Cette mention ne permet pas de savoir si le produit vient d'Israël dans ses frontières reconnues ou d'un territoire occupé. La Commission européenne considère depuis 2015 que la seule mention « Israël » est inappropriée pour les produits de Cisjordanie et du Golan. Une étude publiée en juin 2026, fondée sur l'analyse de plus de 30 000 documents d'exportation, estime que 19,2 % des envois agricoles israéliens vers l'Union viennent de Cisjordanie ou du Golan tout en étant étiquetés comme israéliens."},
+ texte:"Cette mention ne permet pas de savoir si le produit vient d'Israël dans ses frontières reconnues ou d'un territoire occupé. La Commission européenne considère depuis 2015 que la seule mention « Israël » est inappropriée pour les produits de Cisjordanie et du Golan."},
 {cles:["maroc","morocco"],pays:"Maroc",terr:"le Sahara occidental",
  texte:"Cette mention ne permet pas de savoir si le produit vient du Maroc ou du Sahara occidental. Depuis l'arrêt de la Cour de justice du 4 octobre 2024, les produits récoltés au Sahara occidental doivent porter la mention de ce seul territoire, mais cette obligation n'est pas toujours respectée."}
 ];
@@ -388,7 +388,6 @@ function majPanier(){
   el.innerHTML=h;
   const v=document.getElementById("vider");
   if(v)v.addEventListener("click",()=>{panierEcrire([]);majPanier()});
-  el.querySelectorAll("details.plus").forEach(()=>{});
 }
 
 function blocLabels(p){
@@ -534,7 +533,7 @@ function blocEntreprise(p){
       +'<p class="dossrc">Source : <a href="'+esc(TERR_SRC.u)+'" rel="noopener">'+esc(TERR_SRC.t)+"</a></p>");
   }
   h+=plus("Nos règles sur ce volet",
-    "<p>Cinq domaines : atteintes environnementales, exploitation de la main-d'œuvre, activités en territoire occupé quel qu'il soit et par qui que ce soit, atteintes aux consommateurs constatées par une autorité, et autres crimes.</p>"
+    "<p>Cinq domaines : atteintes environnementales, exploitation de la main-d'œuvre, activités en territoire occupé quel qu'il soit et par qui que ce soit, atteintes aux consommateurs constatées par une autorité, et autres infractions graves établies contre les personnes ou les consommateurs.</p>"
     +"<p>Le stade exact de chaque procédure est écrit. Une mise en examen n'est pas une condamnation, une transaction n'emporte pas reconnaissance de culpabilité, et un rejet pour incompétence n'est pas une absolution. Chaque dossier porte ce qu'il ne dit pas.</p>"
     +"<p>Les accusations d'organisations non gouvernementales ne figurent pas ici : elles ne sont pas des faits établis. Ethiket n'appelle jamais au boycott.</p>"
     +"<p>Un engagement vertueux ne compense aucun dossier, et aucun dossier n'annule un engagement. Les deux s'affichent côte à côte, sans solde.</p>");
@@ -791,7 +790,6 @@ function brancherProduit(p){
   });
 }
 
-const CACHES=[".fichw",".b-ori",".b-eco",".b-fia","details.plus"];
 const MODE_AIDE={
   rapide:"L'essentiel seulement : repères nutritionnels, additifs et alternatives.",
   complet:"Tout : fiches détaillées, niveaux de preuve, sources, labels, origine et empreinte."
