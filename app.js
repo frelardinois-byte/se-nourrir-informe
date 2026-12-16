@@ -133,7 +133,7 @@ function blocNutrition(p){
     h+='<div class="nut"><div class="nutop"><span class="nd d-'+(niv||"neutre")+'"></span><span class="nn">'+nom+'</span><span class="nv">'+fmt(val,unite)+'</span><span class="nq">'+(niv?MOT[niv]:"")+"</span></div>"+jauge(val,seuil)+"</div>";
   }
   if(aucune)h+='<p class="muted" style="padding-top:12px">Open Food Facts ne connaît pas encore le tableau nutritionnel de ce produit.</p>';
-  else h+='<p class="muted" style="padding-top:12px">Valeurs pour '+u+". Les niveaux faible, moyen et élevé suivent les seuils officiels de l'agence britannique de sécurité alimentaire, la référence utilisée par les étiquetages en feu tricolore. Les calories n'ont pas de seuil : elles dépendent de la portion et du reste de la journée.</p>";
+  else h+='<p class="muted" style="padding:10px 0 0">Valeurs pour '+u+'.</p>'+plus("D'où viennent ces seuils","<p>Les niveaux faible, moyen et élevé suivent les seuils officiels de l'agence britannique de sécurité alimentaire, la référence utilisée par les étiquetages en feu tricolore. Les deux chiffres sous chaque barre sont ces seuils.</p><p>Pour les boissons ils sont deux fois plus bas, et l'application les adapte automatiquement.</p><p>Les calories n'ont pas de jauge : aucun seuil officiel n'existe pour 100 g, tout dépendant de la portion et du reste de la journée.</p>");
   h+='<div class="kpi"><div class="kp"><b>'+nAdd+"</b><span>additif"+(nAdd>1?"s":"")+" déclaré"+(nAdd>1?"s":"")+'</span></div><div class="kp"><b>'+(p.nova_group||"?")+'</b><span>groupe NOVA</span></div></div>';
   return h+"</section>";
 }
@@ -193,11 +193,11 @@ function blocOrigine(p){
   if(occ){
     h+='<p class="gr">'+esc(occ.nom)+"</p>";
     h+='<p class="muted">Territoire occupé au sens du droit international. Régime applicable : '+esc(occ.regime)+".</p>";
-    h+='<p class="muted">'+esc(occ.droit)+"</p>";
+    h+=plus("Le fondement juridique","<p>"+esc(occ.droit)+"</p>");
   } else if(amb){
     h+='<p class="gr">'+esc(amb.pays)+"</p>";
-    h+='<p class="muted">'+esc(amb.texte)+"</p>";
-    h+='<p class="muted">Autrement dit : l\'application ne peut pas trancher, et préfère le dire plutôt que de deviner.</p>';
+    h+='<p class="muted">L\'application ne peut pas trancher entre '+esc(amb.pays)+" et "+esc(amb.terr)+", et préfère le dire plutôt que de deviner.</p>";
+    h+=plus("Pourquoi cette mention ne suffit pas","<p>"+esc(amb.texte)+"</p>");
   } else if(brut.trim()){
     h+='<p class="gr">'+esc([p.origins,p.manufacturing_places].filter(Boolean).join(" · "))+"</p>";
     h+='<p class="muted">Aucun territoire occupé n\'est signalé par cette mention. Attention : l\'origine déclarée désigne parfois le lieu de transformation et non celui des ingrédients.</p>';
@@ -240,10 +240,8 @@ function blocEthique(p){
   h+='<div class="kp"><b style="font-size:18px;color:'+(eq?"#2e7d4f":"var(--ink3)")+'">'+(eq?"Oui":"Non")+'</b><span>commerce équitable</span></div>';
   h+="</div>";
   if(palme)h+='<p class="muted">'+palme+". L'huile de palme non certifiée est l'un des principaux moteurs de la déforestation.</p>";
-  h+='<h3 class="sous">Ce que cette application ne dit pas, et pourquoi</h3>';
-  h+='<p class="muted">Les conditions de travail dans la filière, le bien-être animal et les pratiques du groupe propriétaire ne sont pas affichés. Des classements existent pour les grandes entreprises, mais ils portent sur des groupes entiers et mesurent surtout ce que ces groupes publient d\'eux-mêmes. Les attribuer à un pot ou à un paquet précis serait une accusation mal fondée.</p>';
-  h+='<p class="muted">Des campagnes de boycott existent aussi contre certains fabricants. Elles ne sont pas affichées ici, pour deux raisons que nous préférons dire plutôt que taire. D\'abord, relier une marque à son groupe propriétaire est aujourd\'hui peu fiable : les bases ouvertes sont incomplètes et ne suivent pas les rachats, si bien qu\'on risquerait d\'imputer à une entreprise des faits qui ne la concernent plus. Ensuite, ces campagnes répondent à des motifs très différents, de la santé publique aux conflits géopolitiques, et les présenter pêle-mêle reviendrait à prendre parti sans le dire.</p>';
-  h+='<p class="muted">Ce qui pourra être affiché plus tard, ce sont les procédures officielles : une condamnation, une enquête ouverte, une saisine acceptée. Avec, chaque fois, qui porte l\'accusation, à quelle date, où en est la procédure, et la réponse de l\'entreprise.</p>';
+
+  h+=plus("Ce que cette application ne dit pas, et pourquoi","<p>Les conditions de travail dans la filière, le bien-être animal et les pratiques du groupe propriétaire ne sont pas affichés. Des classements existent pour les grandes entreprises, mais ils portent sur des groupes entiers et mesurent surtout ce que ces groupes publient d'eux-mêmes. Les attribuer à un pot ou à un paquet précis serait une accusation mal fondée.</p><p>Des campagnes de boycott existent aussi contre certains fabricants. Elles ne sont pas affichées ici, pour deux raisons. D'abord, relier une marque à son groupe propriétaire est aujourd'hui peu fiable : les bases ouvertes sont incomplètes et ne suivent pas les rachats. Ensuite, ces campagnes répondent à des motifs très différents, et les présenter pêle-mêle reviendrait à prendre parti sans le dire.</p><p>Ce qui pourra être affiché plus tard, ce sont les procédures officielles, avec qui porte l'accusation, à quelle date, où en est la procédure, et la réponse de l'entreprise.</p>");
   return h+"</section>";
 }
 
@@ -311,7 +309,7 @@ function rendreTexte(txt){
 
 function bandeau(tous,n){
   const n1=tous.filter(x=>x.niv===1).length,n2=tous.filter(x=>x.niv===2).length,n3=tous.filter(x=>x.niv===3).length;
-  return '<section class="bloc b-trans"><h2>Degré de transformation</h2><p class="gr">Groupe NOVA 4 · aliment ultra-transformé</p><p class="muted">Au moins un marqueur d\'ultra-transformation est présent, ce qui suffit à classer le produit en groupe 4 selon la règle de la classification NOVA. '+n+" marqueur"+(n>1?"s":"")+" repéré"+(n>1?"s":"")+'.</p><div class="tally">'+
+  return '<section class="bloc b-trans"><h2>Degré de transformation</h2><p class="gr">Groupe NOVA 4 · aliment ultra-transformé</p><p class="muted">'+n+" marqueur"+(n>1?"s":"")+" d'ultra-transformation repéré"+(n>1?"s":"")+'.</p>'+plus("Pourquoi ce classement","<p>Selon la règle de la classification NOVA, la présence d'un seul marqueur suffit à ranger un produit dans le groupe 4. L'application affiche ces marqueurs un par un, pour que le classement reste vérifiable.</p><p>L'Agence nationale de sécurité sanitaire estime de son côté que ces classifications ne peuvent pas être traduites en risque sanitaire. Nous affichons ce désaccord plutôt que de le masquer.</p>")+'<div class="tally">'+
   (n1?'<span class="tv"><span class="pa pa-n1"></span>'+n1+" établi"+(n1>1?"s":"")+"</span>":"")+
   (n2?'<span class="tv"><span class="pa pa-n2"></span>'+n2+" convergent"+(n2>1?"s":"")+"</span>":"")+
   (n3?'<span class="tv"><span class="pa pa-n3"></span>'+n3+" à confirmer</span>":"")+"</div></section>";

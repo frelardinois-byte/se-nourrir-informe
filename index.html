@@ -110,6 +110,14 @@ input:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
 .bar{position:relative;height:9px;border-radius:5px}
 .cur{position:absolute;top:-4px;width:4px;height:17px;border-radius:2px;background:var(--ink);border:1.5px solid var(--card)}
 .ech{position:relative;height:15px;margin-top:3px}
+details.plus{margin:2px 0 14px}
+details.plus>summary{list-style:none;cursor:pointer;font-size:14.5px;color:var(--ink2);padding:9px 0;display:flex;align-items:center;gap:8px}
+details.plus>summary::-webkit-details-marker{display:none}
+details.plus>summary::before{content:"+";display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--bg);color:var(--ink2);font-size:15px;flex:none}
+details.plus[open]>summary::before{content:"\2212"}
+details.plus .dc{font-size:14.5px;color:var(--ink2);line-height:1.6;padding:2px 0 6px}
+details.plus .dc p{margin:0 0 10px}
+details.plus .dc p:last-child{margin-bottom:0}
 .ech span{position:absolute;transform:translateX(-50%);font-size:11.5px;color:var(--ink3);white-space:nowrap}
 .nut:last-of-type{padding-bottom:16px}
 .nd{width:13px;height:13px;border-radius:50%;flex:none}
@@ -141,7 +149,10 @@ input:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
 <header>
 <h1>Ethiket</h1>
 <p>Ce que contient un produit, ce qu'on en sait vraiment, et à quel point on le sait.</p>
-<p class="intent">Cette application ne dit pas si un produit est bon ou mauvais. Elle montre ce qui est établi, ce qui est probable, ce qui n'est qu'un signal, et d'où vient chaque affirmation. Le volet éthique s'en tient pour l'instant aux procédures officielles documentées : il s'étoffera.</p>
+<details class="plus"><summary>Ce que fait cette application, et ce qu'elle ne fait pas</summary><div class="dc">
+<p>Elle ne dit pas si un produit est bon ou mauvais. Elle montre ce qui est établi, ce qui est probable, ce qui n'est qu'un signal, et d'où vient chaque affirmation.</p>
+<p>Le volet éthique s'en tient pour l'instant aux procédures officielles documentées : il s'étoffera.</p>
+</div></details>
 </header>
 
 <section class="panel">
@@ -167,25 +178,21 @@ input:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
 <div id="res"></div>
 
 <section class="garde">
-<h3>Trois limites qui valent pour tout ce qui s'affiche ici</h3>
-<ul>
-<li><strong>La dose reste inconnue.</strong> Les fabricants n'ont pas à indiquer la quantité d'un additif. L'application signale une présence, jamais une quantité : elle ne peut donc pas mesurer une nocivité.</li>
-<li><strong>Les risques portent sur l'alimentation entière.</strong> Les chiffres cités mesurent la part d'aliments ultra-transformés dans un régime, sur plusieurs années, et non le danger d'un seul paquet.</li>
-<li><strong>Un niveau n'est pas une gravité.</strong> Les trois pastilles disent où en est la connaissance, pas à quel point un produit serait dangereux.</li>
-</ul>
-</section>
-
-<section class="garde meth">
-<h3>Comment les niveaux sont attribués</h3>
-<p><strong>Établi</strong> : l'association est reconnue par une autorité publique indépendante, comme l'ANSES ou le Centre international de recherche sur le cancer, et un mécanisme biologique est identifié.</p>
-<p><strong>Convergent</strong> : plusieurs types de preuves concordent, par exemple une cohorte, une expérimentation animale et un essai humain, ou bien la même association retrouvée sur plusieurs maladies différentes.</p>
+<details class="plus"><summary>Trois limites qui valent pour tout ce qui s'affiche ici</summary><div class="dc">
+<p><strong>La dose reste inconnue.</strong> Les fabricants n'ont pas à indiquer la quantité d'un additif. L'application signale une présence, jamais une quantité : elle ne peut donc pas mesurer une nocivité.</p>
+<p><strong>Les risques portent sur l'alimentation entière.</strong> Les chiffres cités mesurent la part d'aliments ultra-transformés dans un régime, sur plusieurs années, et non le danger d'un seul paquet.</p>
+<p><strong>Un niveau n'est pas une gravité.</strong> Les trois pastilles disent où en est la connaissance, pas à quel point un produit serait dangereux.</p>
+</div></details>
+<details class="plus" style="margin-bottom:0"><summary>Comment les niveaux de preuve sont attribués</summary><div class="dc">
+<p><strong>Établi</strong> : reconnu par une autorité publique indépendante, comme l'ANSES ou le Centre international de recherche sur le cancer, avec un mécanisme identifié.</p>
+<p><strong>Convergent</strong> : plusieurs types de preuves concordent — une cohorte, une expérimentation animale, un essai humain — ou la même association revient sur plusieurs maladies.</p>
 <p><strong>Signal à confirmer</strong> : une seule cohorte, une analyse de sous-groupe, ou uniquement des données précliniques. La plupart des additifs se trouvent ici.</p>
-<p>Les données d'association proviennent pour l'essentiel de la cohorte française NutriNet-Santé, qui suit plus de 100 000 adultes volontaires. C'est sa principale faiblesse : une même cohorte, composée à près de 80 % de femmes, plus diplômées que la moyenne. Une nouvelle publication tirée de cette cohorte ne confirme donc pas la précédente, puisqu'il s'agit de la même population. Ce qui manque est une réplication par d'autres équipes.</p>
-<p>Le financement de chaque étude est indiqué sur chaque fiche, dans les deux sens. Une déclaration absente n'est jamais présentée comme une absence de conflit d'intérêts, mais comme un financement non déclaré.</p>
-<p>Les objections sérieuses sont affichées, y compris celles qui affaiblissent les résultats : la critique de l'agence allemande d'évaluation des risques sur l'étude des conservateurs, et la position de l'Agence nationale de sécurité sanitaire, qui estime que les classifications fondées sur le degré de transformation ne peuvent pas être traduites en risque sanitaire.</p>
+<p>Les données viennent pour l'essentiel de la cohorte française NutriNet-Santé, qui suit plus de 100 000 adultes volontaires. C'est sa principale faiblesse : une même cohorte, composée à près de 80 % de femmes, plus diplômées que la moyenne. Une nouvelle publication tirée de cette cohorte ne confirme donc pas la précédente. Ce qui manque est une réplication par d'autres équipes.</p>
+<p>Le financement de chaque étude est indiqué dans les deux sens. Une déclaration absente n'est jamais présentée comme une absence de conflit d'intérêts, mais comme un financement non déclaré. Les objections sérieuses sont affichées, y compris celles qui affaiblissent les résultats.</p>
+</div></details>
 </section>
 
-<p class="cr"><a href="https://github.com/frelardinois-byte/se-nourrir-informe/blob/main/CHARTE.md">Charte éditoriale</a> : ce que cette application affiche, à quelles conditions, et ce qu'elle s'interdit.<br><br>Les données produits proviennent d'<a href="https://world.openfoodfacts.org">Open Food Facts</a>, base ouverte et collaborative, sous licence ODbL. Le Nutri-Score et le groupe NOVA affichés sont ceux calculés par Open Food Facts. Les fiches de preuve sont propres à cette application.</p>
+<p class="cr"><a href="https://github.com/frelardinois-byte/se-nourrir-informe/blob/main/CHARTE.md">Charte éditoriale</a> &nbsp;·&nbsp; données produits <a href="https://world.openfoodfacts.org">Open Food Facts</a>, licence ODbL &nbsp;·&nbsp; Nutri-Score et groupe NOVA calculés par Open Food Facts &nbsp;·&nbsp; fiches de preuve propres à Ethiket</p>
 
 </div>
 <script src="vendor/barcode-polyfill.js"></script>
