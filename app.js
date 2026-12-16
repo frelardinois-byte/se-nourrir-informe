@@ -397,10 +397,9 @@ function blocLabels(p){
   }
   if(!trouves.length)return "";
   trouves.sort((a,b)=>a.niv-b.niv);
-  let h='<section class="bloc b-lab"><h2>Ce que les labels garantissent</h2>';
+  let h='<h3>Ce que ces labels garantissent</h3>';
   h+='<p class="muted">Un label certifie une chose précise, pas une entreprise entière. Touche une ligne pour voir ce qu\'il garantit et ce qu\'il ne garantit pas.</p>';
   trouves.forEach((o,j)=>{h+=ficheLabel(o,j)});
-  h+="</section>";
   return h;
 }
 
@@ -411,16 +410,15 @@ function blocEthique(p){
   for(const [k,v] of LABELS){if(tg.includes(k)&&!lb.includes(v))lb.push(v)}
   const palme=tg.includes("en:palm-oil")?"Contient de l'huile de palme":tg.includes("en:may-contain-palm-oil")?"Peut contenir de l'huile de palme":null;
   const bio=lb.some(x=>/Bio/.test(x)),eq=lb.some(x=>/équitable|Fairtrade|Havelaar/.test(x));
-  let h='<section class="bloc b-eco"><h2>Bio, labels et environnement</h2>';
+  const fl=blocLabels(p);
+  let h='<section class="bloc b-eco"><h2>Labels et environnement</h2>';
   if(ECOCOL[eco]){
-    h+='<div class="eco"><div class="ecb" style="background:'+ECOCOL[eco]+(eco==="c"?";color:#1a1a1a":"")+'">'+eco.toUpperCase().replace("-PLUS","+")+'</div><div class="nsl"><b>Green-Score</b><span>impact environnemental estimé, de A+ à F, calculé par Open Food Facts à partir d\'analyses de cycle de vie</span></div></div>';
+    h+='<div class="eco"><div class="ecb" style="background:'+ECOCOL[eco]+(eco==="c"?";color:#1a1a1a":"")+'">'+eco.toUpperCase().replace("-PLUS","+")+'</div><div class="nsl"><b>Green-Score</b><span>impact environnemental estimé, de A+ à F. Ce n\'est pas le Nutri-Score : il porte sur l\'empreinte du produit, pas sur ce qu\'il fait à ton corps, et les deux peuvent diverger complètement. Il n\'est pas officiel : Open Food Facts le calcule à partir d\'analyses de cycle de vie.</span></div></div>';
   }
-  h+='<div class="kpi">';
-  h+='<div class="kp"><b style="font-size:18px">'+(bio?"Oui":"Non")+'</b><span>bio certifié</span></div>';
-  h+='<div class="kp"><b style="font-size:18px">'+(eq?"Oui":"Non")+'</b><span>commerce équitable</span></div>';
-  h+="</div>";
+  if(!fl&&!ECOCOL[eco])h+='<p class="muted">Ce produit ne revendique aucun label, et son empreinte environnementale n\'est pas estimée dans la base. Cela ne dit rien de sa qualité : un label se demande et se paie, et beaucoup de producteurs n\'en font pas la démarche.</p>';
   if(palme)h+='<p class="muted">'+palme+". L'huile de palme non certifiée est l'un des principaux moteurs de la déforestation.</p>";
 
+  if(fl)h+='<div class="labw">'+fl+"</div>";
   h+=plus("Ce que ce bloc ne couvre pas","<p>Ce bloc porte sur le produit : son label, son empreinte estimée, la présence d'huile de palme. Il ne dit rien du bien-être animal, pour lequel aucune donnée exploitable n'existe au niveau d'un article en rayon.</p>"+"<p>Ce que fait l'entreprise qui le vend est traité ailleurs, dans le bloc qui lui est consacré, et les conditions de travail agricole dans une page à part. Les deux obéissent à la même règle : rien n'est affiché sans décision d'une autorité publique, nommée et datée.</p>"+"<p>Les campagnes de boycott ne figurent nulle part dans l'application. Leur existence est un fait vérifiable, mais leurs motifs sont trop hétérogènes pour être présentés côte à côte sans prendre parti sans le dire.</p>");
   return h+"</section>";
 }
@@ -663,7 +661,6 @@ function rendreProduit(p){
   h+='<div id="alts"><section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted" id="altwait">Recherche dans la même catégorie\u2026</p></section></div>';
   h+=blocEntreprise(p);
   h+=blocOrigine(p);
-  h+=blocLabels(p);
   h+=blocEthique(p);
   h+=blocPrix(p);
   h+='<section class="bloc b-pan2"><h2>Garder ce produit de côté</h2><p class="muted">Le panier garde la liste de ce que tu as scanné, pour comparer plus tard.</p><div class="brow"><button class="b2" id="addpan" style="flex:1">Ajouter au panier</button></div></section>';
@@ -779,7 +776,7 @@ function brancherProduit(p){
   });
 }
 
-const CACHES=[".fichw",".b-lab",".b-ori",".b-eco",".b-fia","details.plus"];
+const CACHES=[".fichw",".b-ori",".b-eco",".b-fia","details.plus"];
 const MODE_AIDE={
   rapide:"L'essentiel seulement : repères nutritionnels, additifs et alternatives.",
   complet:"Tout : fiches détaillées, niveaux de preuve, sources, labels, origine et empreinte."
