@@ -261,27 +261,46 @@ function calcPrix(){
 const ORDRE={a:1,b:2,c:3,d:4,e:5};
 async function alternatives(p){
   const cats=(p.categories_tags||[]).filter(c=>c.startsWith("en:"));
-  if(!cats.length)return "";
-  const cat=cats[cats.length-1],
-    ns=ORDRE[(p.nutriscore_grade||"").toLowerCase()]||9,
-    nAdd=(p.additives_tags||[]).length;
-  let d;
-  try{
-    const r=await fetch("https://world.openfoodfacts.org/api/v2/search?categories_tags="+encodeURIComponent(cat)
-      +"&fields=code,product_name,product_name_fr,brands,nutriscore_grade,nova_group,additives_n&page_size=40&sort_by=popularity_key",
-      {headers:{Accept:"application/json"}});
-    d=await r.json();
-  }catch(e){return ""}
-  const lot=(d&&d.products||[])
-    .filter(x=>x.code!==p.code&&x.nutriscore_grade&&(ORDRE[x.nutriscore_grade]||9)<ns)
-    .filter(x=>x.additives_n==null||x.additives_n<=nAdd)
-    .sort((a,b)=>(ORDRE[a.nutriscore_grade]||9)-(ORDRE[b.nutriscore_grade]||9)||(a.additives_n||0)-(b.additives_n||0))
-    .slice(0,3);
-  if(!lot.length)return "";
-  let h='<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">Produits de la même catégorie, meilleur Nutri-Score et pas plus d\'additifs. L\'application ne connaît pas les prix : vérifie-les sur place.</p>';
+  if(!cats.length)return '<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">La catégorie de ce produit n\'est pas renseignée dans Open Food Facts : impossible de chercher des équivalents.</p></section>';
+  const ns=ORDRE[(p.nutriscore_grade||"").toLowerCase()]||0;
+  if(!ns)return '<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">Ce produit n\'a pas de Nutri-Score calculé : il n\'y a rien à comparer.</p></section>';
+  if(ns===1)return '<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">Ce produit est déjà classé A. Aucun équivalent mieux noté à chercher.</p></section>';
+  const mieux=["a","b","c","d","e"].slice(0,ns-1).join("|"),
+        nAdd=(p.additives_tags||[]).length;
+  // de la categorie la plus precise vers la plus generale
+  const essais=cats.slice().reverse().slice(0,3).map(c=>c.replace(/^en:/,""));
+  let lot=[],erreur=false;
+  for(const slug of essais){
+    let d;
+    try{
+      const r=await fetch("https://world.openfoodfacts.org/api/v2/search?categories_tags_en="+encodeURIComponent(slug)
+        +"&nutrition_grades_tags="+mieux
+        +"&fields=code,product_name,product_name_fr,brands,nutriscore_grade,nova_group,additives_n&page_size=24&sort_by=popularity_key",
+        {headers:{Accept:"application/json"}});
+      if(!r.ok){erreur=true;continue}
+      d=await r.json();
+    }catch(e){erreur=true;continue}
+    lot=(d&&d.products||[])
+      .filter(x=>x.code!==p.code&&x.nutriscore_grade&&(ORDRE[x.nutriscore_grade]||9)<ns)
+      .sort((a,b)=>(ORDRE[a.nutriscore_grade]||9)-(ORDRE[b.nutriscore_grade]||9)
+                 ||((a.additives_n==null?99:a.additives_n)-(b.additives_n==null?99:b.additives_n)))
+      .slice(0,3);
+    if(lot.length)break;
+  }
+  let h='<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2>';
+  if(!lot.length){
+    h+='<p class="muted">'+(erreur
+      ? "Open Food Facts n'a pas répondu. Réessaie plus tard."
+      : "Aucun produit mieux noté n'a été trouvé dans cette catégorie. Cela peut vouloir dire qu'il n'en existe pas, ou simplement que la base est incomplète pour ce rayon.")+"</p>";
+    return h+"</section>";
+  }
+  h+='<p class="muted">Même catégorie, meilleur Nutri-Score. Les moins chargés en additifs apparaissent en premier. L\'application ne connaît pas les prix : vérifie-les sur place.</p>';
   for(const x of lot){
-    const nom=x.product_name_fr||x.product_name||"Produit sans nom";
-    h+='<div class="altl"><span class="altn">'+esc(nom)+(x.brands?' <span class="altb">'+esc(String(x.brands).split(",")[0])+"</span>":"")
+    const nom=x.product_name_fr||x.product_name||"Produit sans nom",
+          na=x.additives_n==null?null:x.additives_n;
+    h+='<div class="altl"><span class="altn">'+esc(nom)
+     +(x.brands?' <span class="altb">'+esc(String(x.brands).split(",")[0])+"</span>":"")
+     +(na!==null?'<span class="altb"> &middot; '+na+" additif"+(na>1?"s":"")+"</span>":"")
      +'</span><span class="altg" style="background:'+(NSCOL[x.nutriscore_grade]||"var(--line)")+(x.nutriscore_grade==="c"?";color:#1a1a1a":"")+'">'+x.nutriscore_grade.toUpperCase()+"</span></div>";
   }
   return h+"</section>";
