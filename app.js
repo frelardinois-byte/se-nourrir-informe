@@ -273,9 +273,11 @@ function accroche(p,r,S){
   const tous=[...r.add,...r.mar],n=tous.length;
   let a="";
   if(forts.length)a=forts.join(", ").replace(/, ([^,]*)$/," et $1");
-  if(p.nova_group==4||n)a+=(a?". ":"")+"Ultra-transformé"+(n?", "+n+" marqueur"+(n>1?"s":""):"");
-  else if(p.nova_group==1)a+=(a?". ":"")+"Peu ou pas transformé";
-  else if(p.nova_group==3)a+=(a?". ":"")+"Transformé";
+  const nv=Number(p.nova_group)||0;
+  if(nv===4)a+=(a?". ":"")+"Ultra-transformé";
+  else if(nv===1)a+=(a?". ":"")+"Peu ou pas transformé";
+  else if(nv===2||nv===3)a+=(a?". ":"")+"Transformé";
+  if(n)a+=(a?". ":"")+n+" marqueur"+(n>1?"s":"")+" repéré"+(n>1?"s":"")+" ici";
   if(!a)a="Rien de signalé par les données disponibles";
   return a.charAt(0).toUpperCase()+a.slice(1)+".";
 }
@@ -465,12 +467,19 @@ function blocCles(p){
 /* ---- Volet entreprises. Ne s'affiche que sur un rattachement vérifié. ---- */
 function groupeDe(p){
   if(typeof MARQUES==="undefined")return null;
-  const b=norm(p.brands||"");
-  if(!b)return null;
+  const brut=String(p.brands||"");
+  if(!brut.trim())return null;
+  /* Correspondance sur marque entière uniquement. Une recherche de
+     sous-chaîne attribuait « Prince de Bretagne » à Mondelez via « prince »
+     et « Kinder » à Mars via « kind » : elle imputait des condamnations à
+     des entreprises qui n'ont rien à y voir. */
+  const segs=brut.split(/[,;|\/]+/).map(x=>norm(x)).filter(Boolean);
+  const tout=norm(brut);
+  if(tout&&segs.indexOf(tout)<0)segs.push(tout);
   for(const e of MARQUES){
     for(const m of e.m){
       const n=norm(m);
-      if(n&&(b===n||b.indexOf(n)>=0))return {e:e,marque:m};
+      if(n&&segs.indexOf(n)>=0)return {e:e,marque:m};
     }
   }
   return null;
@@ -650,7 +659,7 @@ function rendreProduit(p){
   } else if(n===0){
     h+='<section class="bloc b-trans"><h2>Aucun marqueur repéré</h2><p class="muted">La liste d\'ingrédients connue ne contient aucun additif ni ingrédient d\'usage industriel que cette application sache reconnaître. Vérifie tout de même sur l\'emballage : la fiche peut être partielle ou dater.</p></section>';
   } else {
-    h+=bandeau(tous,n);
+    h+=bandeau(tous,n,p.nova_group);
   }
 
   if(r.mel.length){
@@ -672,7 +681,7 @@ function rendreTexte(txt){
   const r=analyse(txt),tous=[...r.add,...r.mar].sort((a,b)=>a.niv-b.niv),n=tous.length;
   let h="";
   if(n===0)h+='<section class="bloc b-trans"><h2>Aucun marqueur repéré</h2><p class="muted">Cette liste ne contient aucun additif ni ingrédient d\'usage industriel que l\'application sache reconnaître. Cela ne veut pas dire que le produit soit peu transformé : la liste peut être incomplète, mal recopiée, ou contenir une formulation non encore couverte.</p></section>';
-  else h+=bandeau(tous,n);
+  else h+=bandeau(tous,n,null);
   if(r.mel.length){
     h+='<section class="bloc mel b-mel"><h2>Combinaison repérée</h2><p class="muted">Les additifs sont presque toujours évalués un par un. Ce produit correspond à un profil de mélange identifié par la recherche.</p>';
     r.mel.forEach((m,j)=>{h+=fiche(m,"m"+j)});
@@ -682,9 +691,15 @@ function rendreTexte(txt){
   poser(h);
 }
 
-function bandeau(tous,n){
+const NOVA_T={1:"Peu ou pas transformé",2:"Ingrédient culinaire transformé",3:"Aliment transformé",4:"Aliment ultra-transformé"};
+function bandeau(tous,n,nova){
   const n1=tous.filter(x=>x.niv===1).length,n2=tous.filter(x=>x.niv===2).length,n3=tous.filter(x=>x.niv===3).length;
-  return '<section class="bloc b-trans"><h2>Degré de transformation</h2><p class="gr">Groupe NOVA 4 · aliment ultra-transformé</p><p class="muted">'+n+" marqueur"+(n>1?"s":"")+" d'ultra-transformation repéré"+(n>1?"s":"")+'.</p>'+plus("Pourquoi ce classement","<p>Selon la règle de la classification NOVA, la présence d'un seul marqueur suffit à ranger un produit dans le groupe 4. L'application affiche ces marqueurs un par un, pour que le classement reste vérifiable.</p><p>L'Agence nationale de sécurité sanitaire estime de son côté que ces classifications ne peuvent pas être traduites en risque sanitaire. Nous affichons ce désaccord plutôt que de le masquer.</p>")+'<div class="tally">'+
+  const nv=Number(nova)||0;
+  const gr=nv?('<p class="gr">Groupe NOVA '+nv+" &middot; "+NOVA_T[nv]+'</p><p class="src2">Classement d\'Open Food Facts, pas d\'Ethiket.</p>')
+             :'<p class="gr gr0">Groupe NOVA non calculé</p><p class="src2">Open Food Facts n\'a pas classé ce produit. Ethiket ne le classe pas à sa place.</p>';
+  const dis=(nv&&nv!==4&&n)?'<p class="disc">Les deux lectures divergent : la base range ce produit en groupe '+nv+", et Ethiket y repère pourtant "+n+" marqueur"+(n>1?"s":"")+" d'ultra-transformation. Nous affichons les deux plutôt que de trancher. La liste d'ingrédients peut avoir changé depuis le classement, ou le classement peut être incomplet.</p>":"";
+  return '<section class="bloc b-trans"><h2>Degré de transformation</h2>'+gr+dis
+    +'<p class="muted">'+n+" marqueur"+(n>1?"s":"")+" d'ultra-transformation repéré"+(n>1?"s":"")+" par Ethiket dans la liste d'ingrédients.</p>"+plus("Marqueurs et classement, deux choses","<p>Le groupe NOVA affiché ci-dessus vient d'Open Food Facts. Les marqueurs, eux, sont repérés par Ethiket dans la liste d'ingrédients, et affichés un par un pour que chacun soit vérifiable. Les deux peuvent diverger, et nous le disons quand c'est le cas plutôt que d'aligner l'un sur l'autre.</p><p>Selon la règle de la classification NOVA, un seul marqueur suffit à ranger un produit en groupe 4. Mais appliquer nous-mêmes cette règle reviendrait à classer à la place de NOVA, ce que nous ne faisons pas.</p><p>L'Agence nationale de sécurité sanitaire estime de son côté que ces classifications ne peuvent pas être traduites en risque sanitaire. Nous affichons ce désaccord plutôt que de le masquer.</p>")+'<div class="tally">'+
   (n1?'<span class="tv"><span class="pa pa-n1"></span>'+n1+" établi"+(n1>1?"s":"")+"</span>":"")+
   (n2?'<span class="tv"><span class="pa pa-n2"></span>'+n2+" convergent"+(n2>1?"s":"")+"</span>":"")+
   (n3?'<span class="tv"><span class="pa pa-n3"></span>'+n3+" à confirmer</span>":"")+"</div>"
