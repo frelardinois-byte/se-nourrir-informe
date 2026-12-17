@@ -164,7 +164,7 @@ pourquoi:"Signal à confirmer, et à relativiser : le glutamate naturellement pr
 fin:"Financement non vérifié : les chiffres proviennent d'un communiqué et l'article n'a pas été consulté.",
 cont:"Le glutamate a fait l'objet de décennies de rumeurs infondées, dites syndrome du restaurant chinois, démenties par les essais contrôlés. Prudence particulière sur ce sujet."},
 
-{k:["e150a","e150b","e150c","e150d","caramel","colorant caramel"],ec:["e150d"],nom:"Caramels colorants (E150a à E150d)",fam:"Colorant",niv:3,
+{k:["e150a","e150b","e150c","e150d","colorant caramel","colorant : caramel","colorant: caramel","colorant (caramel)","caramel ordinaire","caramel caustique","caramel ammoniacal","caramel au sulfite"],nom:"Caramels colorants (E150a à E150d)",fam:"Colorant",niv:3,
 quoi:"Colorants bruns obtenus en chauffant des sucres, omniprésents dans les sodas, sauces et bières industrielles.",
 assoc:"Cancer global supérieur de 15 % pour le caramel ordinaire. Diabète de type 2 supérieur de 46 % pour le caramel ordinaire et de 30 % pour le caramel au sulfite d'ammonium. Le caramel au sulfite d'ammonium est un composant du mélange des sodas.",
 pourquoi:"Signal à confirmer, bien que robuste statistiquement. Une seule cohorte, et une forte probabilité qu'il s'agisse d'un marqueur de sodas plutôt que d'une cause.",
