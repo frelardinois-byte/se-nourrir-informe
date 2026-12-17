@@ -429,39 +429,44 @@ async function alternatives(p){
   if(ns===1)return '<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">Ce produit est déjà classé A. Aucun équivalent mieux noté à chercher.</p></section>';
   const mieux=["a","b","c","d","e"].slice(0,ns-1).join("|");
   const essais=cats.slice().reverse().slice(0,2).map(c=>c.replace(/^en:/,""));
-  let lot=[],erreur=false,elargi=false;
-  const chercher=async(slug,pays)=>{
-    const r=await fetchT("https://world.openfoodfacts.org/api/v2/search?categories_tags_en="+encodeURIComponent(slug)
-      +"&countries_tags_en="+encodeURIComponent(pays)
-      +"&nutrition_grades_tags="+mieux
-      +"&fields=code,product_name,product_name_fr,brands,nutriscore_grade,nova_group,additives_n,image_front_url,image_front_small_url&page_size=24&sort_by=popularity_key",12000);
-    if(!r.ok)throw new Error("HTTP "+r.status);
-    const d=await r.json();
-    return (d&&d.products||[])
-      .filter(x=>x.code!==p.code&&x.nutriscore_grade&&(ORDRE[x.nutriscore_grade]||9)<ns)
-      .sort((a,b)=>(ORDRE[a.nutriscore_grade]||9)-(ORDRE[b.nutriscore_grade]||9)
-                 ||((a.additives_n==null?99:a.additives_n)-(b.additives_n==null?99:b.additives_n)))
-      .slice(0,3);
+  let lot=[],erreur=false;
+  const rangPays=x=>{
+    const c=x.countries_tags||[];
+    if(c.indexOf("en:belgium")>=0)return 0;
+    if(c.indexOf("en:france")>=0)return 1;
+    return 2;
   };
   for(const slug of essais){
-    try{lot=await chercher(slug,"belgium")}catch(e){erreur=true;continue}
+    let d;
+    try{
+      const r=await fetchT("https://world.openfoodfacts.org/api/v2/search?categories_tags_en="+encodeURIComponent(slug)
+        +"&nutrition_grades_tags="+mieux
+        +"&fields=code,product_name,product_name_fr,brands,nutriscore_grade,nova_group,additives_n,countries_tags,image_front_small_url,image_front_url&page_size=40&sort_by=popularity_key",12000);
+      if(!r.ok){erreur=true;continue}
+      d=await r.json();
+    }catch(e){erreur=true;continue}
+    lot=(d&&d.products||[])
+      .filter(x=>x.code!==p.code&&x.nutriscore_grade&&(ORDRE[x.nutriscore_grade]||9)<ns)
+      .sort((a,b)=>rangPays(a)-rangPays(b)
+                 ||(ORDRE[a.nutriscore_grade]||9)-(ORDRE[b.nutriscore_grade]||9)
+                 ||((a.additives_n==null?99:a.additives_n)-(b.additives_n==null?99:b.additives_n)))
+      .slice(0,3);
     if(lot.length)break;
-  }
-  if(!lot.length&&!erreur){
-    try{lot=await chercher(essais[0],"belgium|france");if(lot.length)elargi=true}catch(e){erreur=true}
   }
   let h='<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2>';
   if(!lot.length){
     h+='<p class="muted">'+(erreur
       ? "Open Food Facts n'a pas répondu. Réessaie plus tard."
-      : "Aucun produit mieux noté vendu en Belgique n'a été trouvé dans cette catégorie. Cela peut vouloir dire qu'il n'en existe pas, ou simplement que la base est incomplète pour ce rayon.")+"</p>";
+      : "Aucun produit mieux noté n'a été trouvé dans cette catégorie. Cela peut vouloir dire qu'il n'en existe pas, ou simplement que la base est incomplète pour ce rayon.")+"</p>";
     return h+"</section>";
   }
-  h+='<p class="muted">Même catégorie'+(elargi?" (Belgique et France)":" (produits vendus en Belgique)")+', meilleur Nutri-Score. Les moins chargés en additifs apparaissent en premier. L\'application ne connaît pas les prix : vérifie-les sur place.</p>';
+  h+='<p class="muted">Même catégorie, meilleur Nutri-Score (produits vendus en Belgique en priorité, puis les moins chargés en additifs). L\'application ne connaît pas les prix : vérifie-les sur place.</p>';
   for(const x of lot){
     const nom=x.product_name_fr||x.product_name||"Produit sans nom",
           na=x.additives_n==null?null:x.additives_n;
-    const imgs=urlsImages(x);
+    const imgs=[];
+    if(x.image_front_small_url&&/^https:\/\//i.test(x.image_front_small_url))imgs.push(x.image_front_small_url);
+    if(x.image_front_url&&/^https:\/\//i.test(x.image_front_url)&&imgs.indexOf(x.image_front_url)<0)imgs.push(x.image_front_url);
     const im=imgs.length
       ? '<img class="altim" src="'+esc(imgs[0])+'" data-fallbacks="'+esc(JSON.stringify(imgs.slice(1)))+'" alt="" loading="lazy">'
       : '<span class="altim vide"></span>';
