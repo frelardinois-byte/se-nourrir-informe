@@ -80,7 +80,7 @@ function stopScan(){
   $("vid").srcObject=null;$("cam").classList.remove("on");$("scan").textContent="Scanner un code-barres";
 }
 
-const CHAMPS=["code","product_name","product_name_fr","brands","quantity","nutriscore_grade","nova_group","additives_tags","ingredients_text","ingredients_text_fr","labels_tags","ingredients_analysis_tags","ecoscore_grade","ecoscore_score","completeness","nutriments","categories_tags","image_front_url","image_url","image_front_small_url","image_small_url","selected_images","origins","origins_tags","manufacturing_places","countries_tags","nutrition_grades"].join(",");
+const CHAMPS=["code","product_name","product_name_fr","brands","quantity","nutriscore_grade","nova_group","additives_tags","ingredients_text","ingredients_text_fr","labels_tags","ingredients_analysis_tags","ecoscore_grade","ecoscore_score","completeness","nutriments","categories_tags","categories_hierarchy","compared_to_category","image_front_url","image_url","image_front_small_url","image_small_url","selected_images","origins","origins_tags","manufacturing_places","countries_tags","nutrition_grades"].join(",");
 
 async function lookup(code){
   ENQ_REP=null;
@@ -413,6 +413,7 @@ function calcPrix(){
 }
 
 const ORDRE={a:1,b:2,c:3,d:4,e:5};
+const TROP_LARGES=new Set(["foods","groceries","breakfasts","desserts","spreads","sweet-spreads","savory-spreads","snacks","sweet-snacks","salty-snacks","meals","beverages","plant-based-foods","plant-based-foods-and-beverages","animal-based-foods","dairies","meats","fishes","fruits-and-vegetables-based-foods","cereals-and-potatoes","condiments","sauces","fats","confectioneries","bakery-products","confectionary-based-spreads"]);
 function fetchT(url,ms){
   return new Promise((ok,ko)=>{
     let fini=false;
@@ -422,13 +423,20 @@ function fetchT(url,ms){
   });
 }
 async function alternatives(p){
-  const cats=(p.categories_tags||[]).filter(c=>c.startsWith("en:"));
-  if(!cats.length)return '<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">La catégorie de ce produit n\'est pas renseignée dans Open Food Facts : impossible de chercher des équivalents.</p></section>';
+  const brut=[].concat(p.categories_hierarchy||[],p.categories_tags||[]).filter(c=>c.startsWith("en:")).reverse();
+  const essais=[];
+  const pushCat=tag=>{
+    if(!tag||!tag.startsWith("en:"))return;
+    const slug=tag.replace(/^en:/,"");
+    if(!TROP_LARGES.has(slug)&&essais.indexOf(slug)<0)essais.push(slug);
+  };
+  pushCat(p.compared_to_category);
+  for(const c of brut){pushCat(c);if(essais.length>=3)break}
+  if(!essais.length)return '<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">La catégorie précise de ce produit n\'est pas renseignée dans Open Food Facts : impossible de chercher des équivalents fiables sans risquer de mélanger des aliments sans rapport.</p></section>';
   const ns=ORDRE[(p.nutriscore_grade||"").toLowerCase()]||0;
   if(!ns)return '<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">Ce produit n\'a pas de Nutri-Score calculé : il n\'y a rien à comparer.</p></section>';
   if(ns===1)return '<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">Ce produit est déjà classé A. Aucun équivalent mieux noté à chercher.</p></section>';
   const mieux=["a","b","c","d","e"].slice(0,ns-1).join("|");
-  const essais=cats.slice().reverse().slice(0,2).map(c=>c.replace(/^en:/,""));
   let lot=[],erreur="";
   const rangPays=x=>{
     const c=x.countries_tags||[];
@@ -467,11 +475,11 @@ async function alternatives(p){
       h+='<p class="muted">Open Food Facts n\'a pas répondu ('+esc(erreur)+'). Leur moteur de recherche limite parfois les requêtes rapides.</p>'
         +'<div class="brow"><button type="button" class="b2" id="altretry">Réessayer</button></div>';
     }else{
-      h+='<p class="muted">Aucun produit mieux noté n\'a été trouvé dans cette catégorie. Cela peut vouloir dire qu\'il n\'en existe pas, ou simplement que la base est incomplète pour ce rayon.</p>';
+      h+='<p class="muted">Aucun produit mieux noté n\'a été trouvé dans ce sous-rayon précis. Les produits de ce type ont souvent des Nutri-Scores proches, ou la base est incomplète.</p>';
     }
     return h+"</section>";
   }
-  h+='<p class="muted">Même catégorie, meilleur Nutri-Score (produits vendus en Belgique en priorité). Touche un produit pour ouvrir sa fiche complète.</p>';
+  h+='<p class="muted">Même sous-rayon, meilleur Nutri-Score (produits vendus en Belgique en priorité). Touche un produit pour ouvrir sa fiche complète.</p>';
   for(const x of lot){
     const nom=x.product_name_fr||x.product_name||"Produit sans nom",
           na=x.additives_n==null?null:x.additives_n;
