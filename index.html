@@ -44,6 +44,9 @@ header .zexp .dc{padding-bottom:13px}
 .panel{background:var(--card);border:none;border-radius:14px;padding:16px;margin-bottom:14px}
 .bscan{width:100%;padding:17px;border:none;border-radius:11px;background:var(--briq);color:var(--cream);font-size:17px;font-weight:500}
 .brow{display:flex;gap:9px;margin-top:10px}
+.exrow{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.exb{padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink2);font-size:13.5px}
+@media(hover:hover){.exb:hover{border-color:var(--ink3);color:var(--ink)}}
 .seg{display:flex;gap:4px;margin-top:12px;padding:4px;background:var(--accb);border:1px solid var(--line);border-radius:12px}
 .segl{flex:1;margin:0;cursor:pointer}
 .segl input{position:absolute;opacity:0;width:0;height:0}
@@ -206,6 +209,10 @@ body[data-mode="rapide"] #res .fichw,body[data-mode="rapide"] #res .b-ori,body[d
 .prixrow input{flex:1;min-width:0}
 .prixrow span{font-size:17px;color:var(--ink2)}
 .altl{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:13px 0}
+.altbtn{width:100%;background:none;border:none;text-align:left;color:var(--ink);font:inherit;padding:13px 0}
+.altbtn:focus-visible{outline:2px solid var(--briq);outline-offset:2px;border-radius:8px}
+@media(hover:hover){.altbtn:hover .altn{text-decoration:underline}}
+.altgo{color:var(--ink3);font-size:20px;line-height:1;flex:none}
 .altn{flex:1;font-size:15.5px;line-height:1.35}
 .altb{color:var(--ink3);font-size:13.5px}
 .altg{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:600;color:#fff;flex:none}
@@ -287,8 +294,8 @@ body[data-mode="rapide"] #res .fichw,body[data-mode="rapide"] #res .b-ori,body[d
 <h1><svg class="mk" viewBox="0 0 128 100" aria-hidden="true" focusable="false"><circle cx="40" cy="50" r="34" fill="#c2543f"></circle><rect x="54" y="18" width="64" height="64" rx="9" fill="none" stroke="#f7e6cf" stroke-width="6"></rect></svg><span>Ethiket</span></h1>
 <p class="devise">Un produit scanné, ce qu'on en sait et à quel point on le sait</p>
 <details class="plus zexp"><summary><span class="zw"><span class="zt">Ce que fait cette application, et ce qu'elle ne fait pas</span><span class="zs">En savoir plus</span></span></summary><div class="dc">
-<p>Elle ne dit pas si un produit est bon ou mauvais. Elle montre ce qui est établi, ce qui est probable, ce qui n'est qu'un signal, et d'où vient chaque affirmation.</p>
-<p>Le volet éthique s'en tient pour l'instant aux procédures officielles documentées : il s'étoffera.</p>
+<p>Elle ne dit pas si un produit est bon ou mauvais. Elle montre ce qui est établi, ce qui est convergent, ce qui n'est qu'un signal, et d'où vient chaque affirmation.</p>
+<p>Elle couvre aussi le degré de transformation, 25 fiches de labels, les dossiers publics des groupes propriétaires et les mentions d'origine.</p>
 </div></details>
 </header>
 
@@ -308,6 +315,11 @@ body[data-mode="rapide"] #res .fichw,body[data-mode="rapide"] #res .b-ori,body[d
 <label for="ing">La liste d'ingrédients, recopiée de l'emballage</label>
 <textarea id="ing" placeholder="Farine de blé, sirop de glucose-fructose, amidon modifié, émulsifiant E471, arôme..."></textarea>
 <div class="brow"><button class="b2" id="going" style="flex:1">Analyser cette liste</button></div>
+<div class="exrow" aria-label="Exemples pour tester">
+<button type="button" class="exb" data-ex="Eau gazéifiée, colorant : caramel au sulfite d'ammonium (E150d), acidifiant : acide phosphorique (E338), édulcorants : aspartame (E951), acésulfame-K (E950), arômes naturels.">Ex. soda</button>
+<button type="button" class="exb" data-ex="Farine de blé, eau, sucre, huile de colza, émulsifiants : E471, E472e, conservateur : propionate de calcium (E282), arôme, farine de fèves, agent de traitement de la farine : E300.">Ex. pain de mie</button>
+<button type="button" class="exb" data-ex="Viande de porc, sel, dextrose, antioxydant : érythorbate de sodium (E316), conservateur : nitrite de sodium (E250), épices, arômes.">Ex. charcuterie</button>
+</div>
 </div>
 <p class="st" id="st"></p>
 </section>
@@ -334,7 +346,7 @@ body[data-mode="rapide"] #res .fichw,body[data-mode="rapide"] #res .b-ori,body[d
 <p><strong>Convergent</strong> : plusieurs types de preuves concordent — une cohorte, une expérimentation animale, un essai humain — ou la même association revient sur plusieurs maladies.</p>
 <p><strong>Signal à confirmer</strong> : une seule cohorte, une analyse de sous-groupe, ou uniquement des données précliniques. La plupart des additifs se trouvent ici.</p>
 <p>Les données viennent pour l'essentiel de la cohorte française NutriNet-Santé, qui suit plus de 100 000 adultes volontaires. C'est sa principale faiblesse : une même cohorte, composée à près de 80 % de femmes, plus diplômées que la moyenne. Une nouvelle publication tirée de cette cohorte ne confirme donc pas la précédente. Ce qui manque est une réplication par d'autres équipes.</p>
-<p>Le financement de chaque étude est indiqué dans les deux sens. Une déclaration absente n'est jamais présentée comme une absence de conflit d'intérêts, mais comme un financement non déclaré. Les objections sérieuses sont affichées, y compris celles qui affaibissent les résultats.</p>
+<p>Le financement de chaque étude est indiqué dans les deux sens. Une déclaration absente n'est jamais présentée comme une absence de conflit d'intérêts, mais comme un financement non déclaré. Les objections sérieuses sont affichées, y compris celles qui affaiblissent les résultats.</p>
 </div></details>
 </section>
 
