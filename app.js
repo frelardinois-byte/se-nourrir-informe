@@ -417,7 +417,7 @@ function fetchT(url,ms){
   return new Promise((ok,ko)=>{
     let fini=false;
     const t=setTimeout(()=>{if(!fini){fini=true;ko(new Error("delai depasse"))}},ms);
-    fetch(url,{headers:{Accept:"application/json"}}).then(r=>{if(!fini){fini=true;clearTimeout(t);ok(r)}})
+    fetch(url).then(r=>{if(!fini){fini=true;clearTimeout(t);ok(r)}})
       .catch(e=>{if(!fini){fini=true;clearTimeout(t);ko(e)}});
   });
 }
@@ -429,7 +429,7 @@ async function alternatives(p){
   if(ns===1)return '<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">Ce produit est déjà classé A. Aucun équivalent mieux noté à chercher.</p></section>';
   const mieux=["a","b","c","d","e"].slice(0,ns-1).join("|");
   const essais=cats.slice().reverse().slice(0,2).map(c=>c.replace(/^en:/,""));
-  let lot=[],erreur=false;
+  let lot=[],erreur="",el=null;
   const rangPays=x=>{
     const c=x.countries_tags||[];
     if(c.indexOf("en:belgium")>=0)return 0;
@@ -437,14 +437,22 @@ async function alternatives(p){
     return 2;
   };
   for(const slug of essais){
-    let d;
-    try{
-      const r=await fetchT("https://world.openfoodfacts.org/api/v2/search?categories_tags_en="+encodeURIComponent(slug)
-        +"&nutrition_grades_tags="+mieux
-        +"&fields=code,product_name,product_name_fr,brands,nutriscore_grade,nova_group,additives_n,countries_tags,image_front_small_url,image_front_url&page_size=40&sort_by=popularity_key",12000);
-      if(!r.ok){erreur=true;continue}
-      d=await r.json();
-    }catch(e){erreur=true;continue}
+    let d=null;
+    const cle="ethiket-alt:"+slug+":"+mieux;
+    try{const mem=sessionStorage.getItem(cle);if(mem)d=JSON.parse(mem)}catch(e){}
+    if(!d){
+      try{
+        const r=await fetchT("https://world.openfoodfacts.org/api/v2/search?categories_tags_en="+encodeURIComponent(slug)
+          +"&nutrition_grades_tags="+mieux
+          +"&fields=code,product_name,product_name_fr,brands,nutriscore_grade,nova_group,additives_n,countries_tags,image_front_small_url,image_front_url&page_size=24&sort_by=popularity_key",20000);
+        if(!r.ok){erreur="serveur surchargé ("+r.status+")";break}
+        d=await r.json();
+        try{sessionStorage.setItem(cle,JSON.stringify(d))}catch(e){}
+      }catch(e){
+        erreur=(e&&e.message==="delai depasse")?"délai dépassé":"serveur temporairement indisponible";
+        break;
+      }
+    }
     lot=(d&&d.products||[])
       .filter(x=>x.code!==p.code&&x.nutriscore_grade&&(ORDRE[x.nutriscore_grade]||9)<ns)
       .sort((a,b)=>rangPays(a)-rangPays(b)
@@ -455,9 +463,12 @@ async function alternatives(p){
   }
   let h='<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2>';
   if(!lot.length){
-    h+='<p class="muted">'+(erreur
-      ? "Open Food Facts n'a pas répondu. Réessaie plus tard."
-      : "Aucun produit mieux noté n'a été trouvé dans cette catégorie. Cela peut vouloir dire qu'il n'en existe pas, ou simplement que la base est incomplète pour ce rayon.")+"</p>";
+    if(erreur){
+      h+='<p class="muted">Open Food Facts n\'a pas répondu ('+esc(erreur)+'). Leur moteur de recherche limite parfois les requêtes rapides.</p>'
+        +'<div class="brow"><button type="button" class="b2" id="altretry">Réessayer</button></div>';
+    }else{
+      h+='<p class="muted">Aucun produit mieux noté n\'a été trouvé dans cette catégorie. Cela peut vouloir dire qu\'il n\'en existe pas, ou simplement que la base est incomplète pour ce rayon.</p>';
+    }
     return h+"</section>";
   }
   h+='<p class="muted">Même catégorie, meilleur Nutri-Score (produits vendus en Belgique en priorité, puis les moins chargés en additifs). L\'application ne connaît pas les prix : vérifie-les sur place.</p>';
@@ -904,17 +915,32 @@ function poser(h){
 }
 
 let PRODUIT=null;
+function chargerAlts(p){
+  const z=document.getElementById("alts");
+  if(z)z.innerHTML='<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted" id="altwait">Recherche dans la même catégorie\u2026</p></section>';
+  alternatives(p).then(html=>{
+    const z2=document.getElementById("alts");
+    if(z2){
+      z2.innerHTML=html||'<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">Rien à comparer pour ce produit.</p></section>';
+      brancherImages(z2);
+      const rb=document.getElementById("altretry");
+      if(rb)rb.addEventListener("click",()=>chargerAlts(p));
+      appliquerMode();
+    }
+  }).catch(e=>{
+    const z2=document.getElementById("alts");
+    if(z2){
+      z2.innerHTML='<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">La recherche a échoué : '+esc(String(e&&e.message||e))+'.</p><div class="brow"><button type="button" class="b2" id="altretry">Réessayer</button></div></section>';
+      const rb=document.getElementById("altretry");
+      if(rb)rb.addEventListener("click",()=>chargerAlts(p));
+    }
+  });
+}
 function brancherProduit(p){
   PRODUIT=p;
   const b=document.getElementById("addpan");
   if(b)b.addEventListener("click",()=>{panierAjouter(p);b.textContent="Ajouté au panier";b.disabled=true});
-  alternatives(p).then(html=>{
-    const z=document.getElementById("alts");
-    if(z){z.innerHTML=html||'<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">Rien à comparer pour ce produit.</p></section>';brancherImages(z);appliquerMode()}
-  }).catch(e=>{
-    const z=document.getElementById("alts");
-    if(z)z.innerHTML='<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">La recherche a échoué : '+esc(String(e&&e.message||e))+".</p></section>";
-  });
+  chargerAlts(p);
 }
 
 const MODE_AIDE={
