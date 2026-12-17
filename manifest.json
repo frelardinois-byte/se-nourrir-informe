@@ -1,11 +1,26 @@
 {
   "name": "Ethiket",
   "short_name": "Ethiket",
+  "lang": "fr",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#e9cfb2",
   "theme_color": "#e9cfb2",
-  "description": "Ethiket — analyse d'étiquettes alimentaires : additifs, marqueurs d'ultra-transformation et niveau de preuve de chacun.",
+  "description": "Ethiket — analyse d'étiquettes alimentaires : repères nutritionnels, additifs, marqueurs d'ultra-transformation, niveau de preuve, labels et dossiers d'entreprises.",
+  "shortcuts": [
+    {
+      "name": "Scanner un code-barres",
+      "short_name": "Scanner",
+      "url": "./?action=scan",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Saisir les ingrédients",
+      "short_name": "Ingrédients",
+      "url": "./?action=ing",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
   "icons": [
     {
       "src": "icons/icon-192.png",
