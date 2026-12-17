@@ -7,13 +7,14 @@
 <meta name="description" content="Ethiket : scanne un produit alimentaire et découvre, pour chaque additif et chaque marqueur d'ultra-transformation, ce que la recherche sait vraiment, et à quel point elle le sait. Niveau de preuve, étude, financement et objections.">
 <meta name="theme-color" content="#e9cfb2">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ethiket">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <style>
-:root{--bg:#e9cfb2;--card:#fdf6ec;--ink:#3b2a22;--ink2:#6b5243;--ink3:#6f5240;--line:#e0c9ae;--lien:#583328;--n1:#a33226;--n1d:#6b1f16;--n2:#b5603a;--n2d:#7d3d22;--n3:#6b604b;--n3d:#5b4e38;--acc:#5b4e38;--accb:#ece6d4;--melb:#f0ddc8;--cream:#f7e6cf;--bord:#583328;--oliv:#5b4e38;--briq:#a33226;--terr:#a76e51;--sabl:#8c6239}
-@media(prefers-color-scheme:dark){:root{--bg:#1d1510;--card:#2d211a;--ink:#f4e6d4;--ink2:#c3ad98;--ink3:#b09a86;--line:#453327;--lien:#e0c08a;--n1:#e07a63;--n1d:#f0b2a0;--n2:#e09a63;--n2d:#f0c7a0;--n3:#b0a488;--n3d:#c9bfa2;--acc:#d8c194;--accb:#2e2a1e;--melb:#3a2920;--cream:#f7e6cf;--bord:#6d4134;--oliv:#6b5c42;--briq:#b03a2c;--terr:#b4785a;--sabl:#96693d}}
+:root{--bg:#e9cfb2;--card:#fdf6ec;--ink:#3b2a22;--ink2:#6b5243;--ink3:#6f5240;--line:#e0c9ae;--lien:#583328;--n1:#a33226;--n1d:#6b1f16;--n2:#b5603a;--n2d:#7d3d22;--n3:#6b604b;--n3d:#5b4e38;--acc:#5b4e38;--accb:#ece6d4;--melb:#f0ddc8;--cream:#f7e6cf;--bord:#583328;--oliv:#5b4e38;--briq:#a33226;--terr:#8a5236;--sabl:#7d5630}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1510;--card:#2d211a;--ink:#f4e6d4;--ink2:#c3ad98;--ink3:#b09a86;--line:#453327;--lien:#e0c08a;--n1:#e07a63;--n1d:#f0b2a0;--n2:#e09a63;--n2d:#f0c7a0;--n3:#b0a488;--n3d:#c9bfa2;--acc:#d8c194;--accb:#2e2a1e;--melb:#3a2920;--cream:#f7e6cf;--bord:#6d4134;--oliv:#6b5c42;--briq:#b03a2c;--terr:#8e5538;--sabl:#7d5630}}
 @font-face{font-family:"Poppins";src:url("vendor/poppins-600.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
 *{box-sizing:border-box;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.62;padding-top:env(safe-area-inset-top)}
@@ -40,7 +41,6 @@ header .zexp[open] .zs{display:none}
 header .zexp .dc{padding-bottom:13px}
 @media(hover:hover){header .zexp:hover{border-color:var(--ink3)}}
 
-header 
 .panel{background:var(--card);border:none;border-radius:14px;padding:16px;margin-bottom:14px}
 .bscan{width:100%;padding:17px;border:none;border-radius:11px;background:var(--briq);color:var(--cream);font-size:17px;font-weight:500}
 .brow{display:flex;gap:9px;margin-top:10px}
@@ -76,7 +76,6 @@ header
 .enqb.ok{border-left-color:var(--oliv)}
 .enqb p{margin:0 0 3px}
 .enqb .enqt{font-size:15px}
-
 
 .b2{flex:1;padding:13px 14px;border:none;border-radius:10px;background:var(--oliv);color:var(--cream);font-size:15px}
 #cam{display:none;margin-top:12px}
@@ -133,8 +132,11 @@ input:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
 .prod .mk{color:var(--ink3);font-size:14.5px;margin-bottom:14px}
 .sc{flex:1;min-width:128px;border:1px solid var(--line);border-radius:11px;padding:11px 13px}
 .sc .lb{font-size:12.5px;color:var(--ink3);display:block}
-.sc .sc .nt{font-size:12.5px;color:var(--ink3);display:block;margin-top:3px;line-height:1.45}
+.sc .nt{font-size:12.5px;color:var(--ink3);display:block;margin-top:3px;line-height:1.45}
 .gr{font-size:19px;font-weight:500;margin-bottom:8px}
+.gr0{color:var(--ink2)}
+.src2{font-size:13px;color:var(--ink3);margin:-2px 0 12px}
+.disc{font-size:14.5px;line-height:1.55;background:var(--accb);border-left:4px solid var(--briq);border-radius:8px;padding:10px 13px;margin:0 0 12px;color:var(--ink)}
 .tally{display:flex;flex-wrap:wrap;gap:14px;padding:12px 0 16px;border-top:1px solid var(--line);margin-top:4px}
 .tv{display:flex;align-items:center;gap:7px;font-size:14.5px;color:var(--ink2)}
 .pa{width:17px;height:17px;border-radius:50%;flex:none;display:inline-block}
@@ -255,6 +257,10 @@ body[data-mode="rapide"] #res .fichw,body[data-mode="rapide"] #res .b-ori,body[d
 .ech span{position:absolute;transform:translateX(-50%);font-size:11.5px;color:var(--ink3);white-space:nowrap}
 .nut:last-of-type{padding-bottom:16px}
 .nd{width:13px;height:13px;border-radius:50%;flex:none}
+.d-bas{background:#2e7d4f}
+.d-moy{background:#c77a2b}
+.d-haut{background:#b23a2b}
+.d-neutre{background:var(--line)}
 .nn{flex:1;font-size:15.5px}
 .nv{font-size:15.5px;font-weight:500;white-space:nowrap}
 .nq{font-size:13.5px;color:var(--ink3);white-space:nowrap;min-width:52px;text-align:right}
@@ -272,7 +278,6 @@ body[data-mode="rapide"] #res .fichw,body[data-mode="rapide"] #res .b-ori,body[d
 .kp{flex:1;min-width:96px;background:var(--bg);border-radius:11px;padding:12px;text-align:center}
 .kp b{display:block;font-size:23px;font-weight:600;line-height:1.1}
 .kp span{display:block;font-size:12.5px;color:var(--ink3);margin-top:4px;line-height:1.35}
-
 </style>
 </head>
 <body>
@@ -296,7 +301,7 @@ body[data-mode="rapide"] #res .fichw,body[data-mode="rapide"] #res .b-ori,body[d
 <div id="cam"><video id="vid" playsinline muted></video><p class="camhint" id="hint">Cadre le code-barres. La lecture se fait automatiquement.</p></div>
 <div class="manual" id="mcode">
 <label for="code">Les 13 chiffres sous le code-barres</label>
-<input type="text" id="code" inputmode="numeric" placeholder="3017620422003">
+<input type="text" id="code" inputmode="numeric" enterkeyhint="search" autocomplete="off" placeholder="3017620422003">
 <div class="brow"><button class="b2" id="gocode" style="flex:1">Chercher ce produit</button></div>
 </div>
 <div class="manual" id="ming">
