@@ -429,7 +429,7 @@ async function alternatives(p){
   if(ns===1)return '<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">Ce produit est déjà classé A. Aucun équivalent mieux noté à chercher.</p></section>';
   const mieux=["a","b","c","d","e"].slice(0,ns-1).join("|");
   const essais=cats.slice().reverse().slice(0,2).map(c=>c.replace(/^en:/,""));
-  let lot=[],erreur="",el=null;
+  let lot=[],erreur="";
   const rangPays=x=>{
     const c=x.countries_tags||[];
     if(c.indexOf("en:belgium")>=0)return 0;
@@ -471,7 +471,7 @@ async function alternatives(p){
     }
     return h+"</section>";
   }
-  h+='<p class="muted">Même catégorie, meilleur Nutri-Score (produits vendus en Belgique en priorité, puis les moins chargés en additifs). L\'application ne connaît pas les prix : vérifie-les sur place.</p>';
+  h+='<p class="muted">Même catégorie, meilleur Nutri-Score (produits vendus en Belgique en priorité). Touche un produit pour ouvrir sa fiche complète.</p>';
   for(const x of lot){
     const nom=x.product_name_fr||x.product_name||"Produit sans nom",
           na=x.additives_n==null?null:x.additives_n;
@@ -481,10 +481,12 @@ async function alternatives(p){
     const im=imgs.length
       ? '<img class="altim" src="'+esc(imgs[0])+'" data-fallbacks="'+esc(JSON.stringify(imgs.slice(1)))+'" alt="" loading="lazy">'
       : '<span class="altim vide"></span>';
-    h+='<div class="altl">'+im+'<span class="altn">'+esc(nom)
+    const corps=im+'<span class="altn">'+esc(nom)
      +(x.brands?' <span class="altb">'+esc(String(x.brands).split(",")[0])+"</span>":"")
      +(na!==null?'<span class="altb"> &middot; '+na+" additif"+(na>1?"s":"")+"</span>":"")
-     +'</span><span class="altg" style="background:'+(NSCOL[x.nutriscore_grade]||"var(--line)")+(x.nutriscore_grade==="c"?";color:#1a1a1a":"")+'">'+x.nutriscore_grade.toUpperCase()+"</span></div>";
+     +'</span><span class="altg" style="background:'+(NSCOL[x.nutriscore_grade]||"var(--line)")+(x.nutriscore_grade==="c"?";color:#1a1a1a":"")+'">'+x.nutriscore_grade.toUpperCase()+"</span>";
+    if(x.code)h+='<button type="button" class="altl altbtn" data-code="'+esc(x.code)+'">'+corps+'<span class="altgo" aria-hidden="true">&rsaquo;</span></button>';
+    else h+='<div class="altl">'+corps+"</div>";
   }
   return h+"</section>";
 }
@@ -521,7 +523,7 @@ function blocLabels(p){
   }
   if(!trouves.length)return "";
   trouves.sort((a,b)=>a.niv-b.niv);
-  let h='<h3>Ce que ces labels garantissent</h3>';
+  let h='<h3>Labels et mentions relevés</h3>';
   h+='<p class="muted">Un label certifie une chose précise, pas une entreprise entière. Touche une ligne pour voir ce qu\'il garantit et ce qu\'il ne garantit pas.</p>';
   trouves.forEach((o,j)=>{h+=ficheLabel(o,j)});
   return h;
@@ -964,6 +966,19 @@ function choisirMode(v){
 }
 
 document.addEventListener("click",e=>{
+  const alt=e.target.closest&&e.target.closest(".altbtn[data-code]");
+  if(alt){
+    const c=String(alt.dataset.code||"").replace(/\D/g,"");
+    if(c.length>=8){stopScan();lookup(c)}
+    return;
+  }
+  const ex=e.target.closest&&e.target.closest(".exb[data-ex]");
+  if(ex){
+    $("ing").value=ex.dataset.ex||"";
+    clearSay();
+    rendreTexte($("ing").value);
+    return;
+  }
   const bt=e.target.closest&&e.target.closest(".adx[data-tx]");
   if(bt){
     const z=document.getElementById("txdet");if(!z)return;
@@ -1016,3 +1031,8 @@ appliquerMode();majPanier();
 window.addEventListener("pagehide",stopScan);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stopScan()});
 if("serviceWorker"in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{})}
+(function(){
+  const a=new URLSearchParams(location.search).get("action");
+  if(a==="ing"){$("ming").classList.add("on");$("ing").focus()}
+  else if(a==="scan"){startScan()}
+})();
