@@ -5,24 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le travail agricole, ce qu'une juridiction a établi</title>
 <meta name="description" content="Quatre faits établis par une juridiction ou une autorité publique sur les conditions de travail dans l'agriculture européenne, avec leur périmètre exact et ce qu'ils ne disent pas.">
-<meta name="theme-color" content="#e9cfb2">
+<meta name="theme-color" content="#e6c8a7">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <style>
 @font-face{font-family:"Poppins";src:url("vendor/poppins-600.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
-:root{--bg:#e9cfb2;--card:#fdf6ec;--ink:#3b2a22;--ink2:#6b5243;--ink3:#6f5240;--line:#e0c9ae;--accb:#ece6d4;--cream:#f7e6cf;--bord:#583328;--briq:#a33226;--oliv:#5b4e38}
-@media(prefers-color-scheme:dark){:root{--bg:#1d1510;--card:#2d211a;--ink:#f4e6d4;--ink2:#c3ad98;--ink3:#b09a86;--line:#453327;--accb:#2e2a1e;--bord:#6d4134;--briq:#b03a2c;--oliv:#6b5c42}}
+:root{--bg:#e6c8a7;--card:#fbf3e7;--ink:#35231b;--ink2:#634b3d;--ink3:#6b5040;--line:#dcc0a0;--accb:#efe3d0;--cream:#f7e6cf;--bord:#4a2d25;--briq:#aa3125;--oliv:#4c4d3c;--orng:#d96a2a}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1410;--card:#2a1f19;--ink:#f4e6d4;--ink2:#c7b19c;--ink3:#b09a86;--line:#463529;--accb:#332820;--bord:#5c372d;--briq:#b3382c;--oliv:#555642;--orng:#e07a38}}
 *{box-sizing:border-box;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,sans-serif;padding:0 18px 56px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px 56px}
 .w{max-width:680px;margin:0 auto}
-header{padding:26px 0 18px;text-align:center}
-h1{display:inline-flex;align-items:center;gap:11px;font-family:"Poppins",system-ui,sans-serif;font-weight:600;font-size:31px;letter-spacing:-.022em;background:var(--bord);color:var(--cream);padding:12px 22px 15px;border-radius:15px;margin:0}
+header{padding:22px 0 12px;text-align:center}
+h1{display:inline-flex;align-items:center;gap:11px;font-family:"Poppins",system-ui,sans-serif;font-weight:600;font-size:31px;letter-spacing:-.022em;background:var(--bord);color:var(--cream);padding:12px 22px 14px;border-radius:14px;margin:0}
 h1 .mk{width:41px;height:32px;flex:none;display:block}
-.devise{font-style:italic;font-weight:600;font-size:17px;margin:16px auto 0;max-width:32ch}
-.avert{background:var(--briq);color:#fff;border-radius:14px;padding:16px 18px;margin:24px 0 0}
+.devise{font-style:italic;font-weight:600;font-size:16.5px;margin:14px auto 0;max-width:32ch}
+.band{display:flex;gap:4px;max-width:160px;height:5px;margin:13px auto 0}
+.band span{flex:1;border-radius:2px}
+.band span:nth-child(1){background:var(--bord)}
+.band span:nth-child(2){background:var(--oliv)}
+.band span:nth-child(3){background:var(--briq)}
+.band span:nth-child(4){background:var(--orng)}
+.avert{background:var(--briq);color:var(--cream);border-radius:14px;padding:16px 18px;margin:22px 0 0}
 .avert b{display:block;margin-bottom:6px;font-size:16px}
 .avert p{margin:0;font-size:15px;line-height:1.55}
-.bloc{background:var(--card);border-radius:16px;margin:26px 0 0;padding:17px;overflow:hidden}
-.bloc h2{font-size:17px;margin:-17px -17px 17px;padding:13px 17px;background:var(--bord);color:var(--cream);border-radius:14px 14px 0 0;font-weight:500}
+.bloc{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:22px 0 0;padding:17px;overflow:hidden}
+.bloc h2{font-size:16px;margin:-17px -17px 17px;padding:11px 17px;background:var(--bord);color:var(--cream);border-radius:13px 13px 0 0;font-weight:600;letter-spacing:.01em}
 .bloc.ctx h2{background:var(--oliv)}
 .f{border-left:3px solid var(--line);padding-left:14px;margin:0 0 24px}
 .f:last-child{margin-bottom:0}
@@ -31,14 +37,14 @@ h1 .mk{width:41px;height:32px;flex:none;display:block}
 .lab{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);font-weight:600;margin:13px 0 2px}
 .f p{font-size:14.5px;line-height:1.6;color:var(--ink2);margin:0}
 .per{font-style:italic}
-.nd{background:var(--accb);border-radius:8px;padding:9px 12px}
+.nd{background:var(--accb);border-left:3px solid var(--orng);border-radius:0 8px 8px 0;padding:9px 12px}
 .vf{font-size:13px;color:var(--ink3);margin-top:9px!important;font-style:italic}
 .src{font-size:12.5px;margin-top:11px!important}
 a{color:var(--bord)}
-@media(prefers-color-scheme:dark){a{color:#d8c194}}
+@media(prefers-color-scheme:dark){a{color:#e0c08a}}
 .pq{margin:26px 0 0;font-size:15.5px;color:var(--ink2)}
-.pq h2{font-size:19px;color:var(--ink);margin:0 0 8px}
-.cr{font-size:13px;color:var(--ink3);margin:28px 0 0;line-height:1.6;text-align:center}
+.pq h2{font-family:"Poppins",system-ui,sans-serif;font-size:19px;color:var(--ink);margin:0 0 8px}
+.cr{font-size:13px;color:var(--ink3);margin:26px 0 0;padding-top:18px;border-top:1px solid var(--line);line-height:1.6;text-align:center}
 .ret{display:inline-block;margin:22px 0 0;font-size:15px}
 </style>
 </head>
@@ -47,6 +53,7 @@ a{color:var(--bord)}
 <header>
 <h1><svg class="mk" viewBox="0 0 128 100" aria-hidden="true" focusable="false"><circle cx="40" cy="50" r="34" fill="#c2543f"></circle><rect x="54" y="18" width="64" height="64" rx="9" fill="none" stroke="#f7e6cf" stroke-width="6"></rect></svg><span>Ethiket</span></h1>
 <p class="devise">Le travail agricole, ce qu'une juridiction a établi</p>
+<div class="band" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
 </header>
 
 <div class="avert">
