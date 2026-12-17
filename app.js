@@ -80,7 +80,7 @@ function stopScan(){
   $("vid").srcObject=null;$("cam").classList.remove("on");$("scan").textContent="Scanner un code-barres";
 }
 
-const CHAMPS=["code","product_name","product_name_fr","brands","quantity","nutriscore_grade","nova_group","additives_tags","ingredients_text","ingredients_text_fr","labels_tags","ingredients_analysis_tags","ecoscore_grade","ecoscore_score","completeness","nutriments","categories_tags","image_front_small_url","image_small_url","origins","origins_tags","manufacturing_places","countries_tags","nutrition_grades"].join(",");
+const CHAMPS=["code","product_name","product_name_fr","brands","quantity","nutriscore_grade","nova_group","additives_tags","ingredients_text","ingredients_text_fr","labels_tags","ingredients_analysis_tags","ecoscore_grade","ecoscore_score","completeness","nutriments","categories_tags","image_front_url","image_url","image_front_small_url","image_small_url","selected_images","origins","origins_tags","manufacturing_places","countries_tags","nutrition_grades"].join(",");
 
 async function lookup(code){
   ENQ_REP=null;
@@ -121,6 +121,46 @@ function lienErreurProduit(p,sujet){
   return LIEN_ERREUR+"?title="+titre+"&body="+corps;
 }
 
+function urlsImages(p){
+  const cand=[];
+  const add=u=>{if(typeof u==="string"&&/^https:\/\//i.test(u)&&cand.indexOf(u)<0)cand.push(u)};
+  add(p.image_front_url);
+  const sf=p.selected_images&&p.selected_images.front;
+  if(sf){
+    if(sf.display){add(sf.display.fr);add(sf.display.en);Object.values(sf.display).forEach(add)}
+    if(sf.small){add(sf.small.fr);add(sf.small.en);Object.values(sf.small).forEach(add)}
+  }
+  add(p.image_url);
+  add(p.image_front_small_url);
+  add(p.image_small_url);
+  return cand;
+}
+
+function brancherImages(racine){
+  if(!racine)return;
+  racine.querySelectorAll("img[data-fallbacks]").forEach(img=>{
+    img.addEventListener("error",()=>{
+      let list=[];
+      try{list=JSON.parse(img.dataset.fallbacks||"[]")}catch(e){}
+      if(list.length){
+        const next=list.shift();
+        img.dataset.fallbacks=JSON.stringify(list);
+        if(typeof next==="string"&&/^https:\/\//i.test(next)){img.src=next;return}
+      }
+      if(img.classList.contains("vign")){
+        const d=document.createElement("div");
+        d.className="vign vide";d.setAttribute("aria-hidden","true");
+        d.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-5 5-2-2-6 6"/></svg>';
+        img.replaceWith(d);
+      }else{
+        const s=document.createElement("span");
+        s.className="altim vide";
+        img.replaceWith(s);
+      }
+    });
+  });
+}
+
 function ficheDeCode(code){
   const c=String(code).toLowerCase();
   for(const a of (typeof ADDITIFS!=="undefined"?ADDITIFS:[])){
@@ -141,9 +181,6 @@ function listeAdditifs(p){
   }).join("");
 }
 
-/* Panneau ouvert au toucher d'une pastille : ce que c'est, à quoi cela sert
-   au fabricant, ce qui est en jeu, ce que la recherche associe, pourquoi ce niveau,
-   qui a financé et ce qui est contesté (conforme à CHARTE.md art. 3 et 7). */
 function panneauAdditif(code){
   const c=String(code).toLowerCase(),C=esc(c.toUpperCase());
   const a=ficheDeCode(c);
@@ -330,7 +367,6 @@ function blocOrigine(p){
   return h+"</section>";
 }
 
-/* ---------- phrase d'accroche : uniquement des faits deja affiches ---------- */
 function accroche(p,r,S){
   const N=p.nutriments||{},forts=[],
     f=(v,s,mot)=>{if(v!=null&&!isNaN(v)&&s&&v>s[1])forts.push(mot)};
@@ -349,7 +385,6 @@ function accroche(p,r,S){
   return a.charAt(0).toUpperCase()+a.slice(1)+".";
 }
 
-/* ---------- prix saisi a la main ---------- */
 function qteGrammes(q){
   if(!q)return null;
   const t=norm(q).replace(",",".");
@@ -377,7 +412,6 @@ function calcPrix(){
   out.textContent=t+".";
 }
 
-/* ---------- alternatives du meme rayon (Belgique d'abord) ---------- */
 const ORDRE={a:1,b:2,c:3,d:4,e:5};
 function fetchT(url,ms){
   return new Promise((ok,ko)=>{
@@ -400,7 +434,7 @@ async function alternatives(p){
     const r=await fetchT("https://world.openfoodfacts.org/api/v2/search?categories_tags_en="+encodeURIComponent(slug)
       +"&countries_tags_en="+encodeURIComponent(pays)
       +"&nutrition_grades_tags="+mieux
-      +"&fields=code,product_name,product_name_fr,brands,nutriscore_grade,nova_group,additives_n,image_front_small_url&page_size=24&sort_by=popularity_key",12000);
+      +"&fields=code,product_name,product_name_fr,brands,nutriscore_grade,nova_group,additives_n,image_front_url,image_front_small_url&page_size=24&sort_by=popularity_key",12000);
     if(!r.ok)throw new Error("HTTP "+r.status);
     const d=await r.json();
     return (d&&d.products||[])
@@ -427,7 +461,11 @@ async function alternatives(p){
   for(const x of lot){
     const nom=x.product_name_fr||x.product_name||"Produit sans nom",
           na=x.additives_n==null?null:x.additives_n;
-    h+='<div class="altl">'+(x.image_front_small_url?'<img class="altim" src="'+esc(x.image_front_small_url)+'" alt="" loading="lazy">':'<span class="altim vide"></span>')+'<span class="altn">'+esc(nom)
+    const imgs=urlsImages(x);
+    const im=imgs.length
+      ? '<img class="altim" src="'+esc(imgs[0])+'" data-fallbacks="'+esc(JSON.stringify(imgs.slice(1)))+'" alt="" loading="lazy">'
+      : '<span class="altim vide"></span>';
+    h+='<div class="altl">'+im+'<span class="altn">'+esc(nom)
      +(x.brands?' <span class="altb">'+esc(String(x.brands).split(",")[0])+"</span>":"")
      +(na!==null?'<span class="altb"> &middot; '+na+" additif"+(na>1?"s":"")+"</span>":"")
      +'</span><span class="altg" style="background:'+(NSCOL[x.nutriscore_grade]||"var(--line)")+(x.nutriscore_grade==="c"?";color:#1a1a1a":"")+'">'+x.nutriscore_grade.toUpperCase()+"</span></div>";
@@ -435,7 +473,6 @@ async function alternatives(p){
   return h+"</section>";
 }
 
-/* ---------- panier ---------- */
 function panierLire(){try{return JSON.parse(localStorage.getItem("ethiket-panier")||"[]")}catch(e){return[]}}
 function panierEcrire(a){try{localStorage.setItem("ethiket-panier",JSON.stringify(a.slice(-40)))}catch(e){}}
 function panierAjouter(p){
@@ -673,16 +710,16 @@ function blocEnqueteBilan(p){
 }
 
 function idProduit(p,nom,mk){
-  const img=p.image_front_small_url||p.image_small_url||"";
-  let g=img
-    ? '<img class="vign" src="'+esc(img)+'" alt="Photo de l\'emballage de '+esc(nom)+'" loading="lazy">'
+  const imgs=urlsImages(p);
+  const g=imgs.length
+    ? '<img class="vign" src="'+esc(imgs[0])+'" data-fallbacks="'+esc(JSON.stringify(imgs.slice(1)))+'" alt="Photo de l\'emballage de '+esc(nom)+'">'
     : '<div class="vign vide" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-5 5-2-2-6 6"/></svg></div>';
   let h='<div class="pid">'+g+'<div class="pidt"><h2>'+esc(nom)+"</h2>"
     +(mk?'<p class="mk">'+esc(mk)+"</p>":"")
-    +'<p class="pidc">'+(img?"Vérifie que c'est bien le produit que tu tiens."
+    +'<p class="pidc">'+(imgs.length?"Vérifie que c'est bien le produit que tu tiens."
       :"Aucune photo dans la base : rien ne permet de vérifier à l'œil que cette fiche est la bonne.")+"</p>"
     +"</div></div>";
-  if(!img&&p.code)h+='<p class="muted pidl"><a href="'+OFF+'/cgi/product.pl?type=edit&code='
+  if(!imgs.length&&p.code)h+='<p class="muted pidl"><a href="'+OFF+'/cgi/product.pl?type=edit&code='
     +encodeURIComponent(p.code)+'" rel="noopener">Ajouter une photo à Open Food Facts</a></p>';
   return h;
 }
@@ -820,7 +857,7 @@ function manquesDe(p){
   if(n["energy-kcal_100g"]==null&&n.energy_100g==null)m.push("le tableau nutritionnel");
   if(!(p.categories_tags||[]).length)m.push("la catégorie");
   if(!(p.origins||(p.origins_tags||[]).length))m.push("l'origine");
-  if(!(p.image_front_small_url||p.image_small_url))m.push("la photo");
+  if(!(p.image_front_url||p.image_front_small_url||p.image_small_url||p.image_url))m.push("la photo");
   return m;
 }
 function blocContribuer(p){
@@ -846,6 +883,7 @@ function pied(p){
 }
 function poser(h){
   const el=$("res");el.innerHTML=h;
+  brancherImages(el);
   el.querySelectorAll(".fh").forEach(b=>{
     b.addEventListener("click",()=>{
       const open=b.getAttribute("aria-expanded")==="true";
@@ -867,7 +905,7 @@ function brancherProduit(p){
   if(b)b.addEventListener("click",()=>{panierAjouter(p);b.textContent="Ajouté au panier";b.disabled=true});
   alternatives(p).then(html=>{
     const z=document.getElementById("alts");
-    if(z){z.innerHTML=html||'<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">Rien à comparer pour ce produit.</p></section>';appliquerMode()}
+    if(z){z.innerHTML=html||'<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">Rien à comparer pour ce produit.</p></section>';brancherImages(z);appliquerMode()}
   }).catch(e=>{
     const z=document.getElementById("alts");
     if(z)z.innerHTML='<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">La recherche a échoué : '+esc(String(e&&e.message||e))+".</p></section>";
@@ -919,10 +957,11 @@ document.addEventListener("click",e=>{
 });
 
 $("scan").addEventListener("click",startScan);
-$("tcode").addEventListener("click",()=>{stopScan();$("mcode").classList.toggle("on");$("ming").classList.remove("on");clearSay()});
-$("ting").addEventListener("click",()=>{stopScan();$("ming").classList.toggle("on");$("mcode").classList.remove("on");clearSay()});
+$("tcode").addEventListener("click",()=>{stopScan();const on=$("mcode").classList.toggle("on");$("ming").classList.remove("on");clearSay();if(on)$("code").focus()});
+$("ting").addEventListener("click",()=>{stopScan();const on=$("ming").classList.toggle("on");$("mcode").classList.remove("on");clearSay();if(on)$("ing").focus()});
 $("gocode").addEventListener("click",()=>{
   const v=$("code").value.replace(/\D/g,"");
+  if(!v)return say("Tape d'abord les chiffres du code-barres dans la case.",true);
   if(v.length<8)return say("Un code-barres compte au moins 8 chiffres.",true);
   lookup(v);
 });
