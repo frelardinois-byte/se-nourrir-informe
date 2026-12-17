@@ -4,7 +4,7 @@
 // niv 3 : mention non certifiee, allegation du fabricant, ou calcul automatique
 const LABELS_FICHES=[
 
-{tags:["en:organic","en:eu-organic","fr:ab-agriculture-biologique","fr:bio","en:fr-bio-01"],
+{tags:["en:organic","en:eu-organic","fr:ab-agriculture-biologique","fr:bio","en:fr-bio-01","en:be-bio-01","en:be-bio-02"],
 nom:"Agriculture biologique (Eurofeuille, AB)",niv:1,
 org:"Cadre public européen. Organismes certificateurs agréés par l'État et accrédités, avec au moins un contrôle par an. Le numéro du certificateur doit figurer sur l'emballage.",
 certifie:"Un mode de production : ni pesticides ni engrais de synthèse, OGM interdits, liste d'additifs très restreinte, règles d'élevage plus strictes sur l'accès au plein air et la densité. La mention bio exige au moins 95 % d'ingrédients agricoles certifiés.",
@@ -196,7 +196,7 @@ certifiePas:"Rien sur le degré de transformation : un aliment ultra-transformé
 limites:"",
 perimetre:"Aucun."},
 
-{tags:["en:vegan","en:vegetarian","en:non-vegan","en:maybe-vegan","en:100-vegetable"],
+{tags:["en:vegan","en:vegetarian","en:100-vegetable"],
 nom:"Végane et végétarien",niv:3,
 org:"Il n'existe pas de définition réglementaire européenne de ces mentions pour l'étiquetage alimentaire. Hors certification privée, ce sont des allégations du fabricant. Des certifications tierces réelles existent par ailleurs.",
 certifie:"Rien de vérifié par un tiers, sauf certification privée explicite.",
