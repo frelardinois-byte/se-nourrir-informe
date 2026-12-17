@@ -26,7 +26,7 @@ p{margin:0 0 12px}
 .muted{color:var(--ink2);font-size:15px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}button:active{transform:none}}
 
-header{padding:22px 0 16px;text-align:center}
+header{padding:22px 0 18px;text-align:center}
 header h1{display:inline-flex;align-items:center;gap:11px;font-family:"Poppins",system-ui,sans-serif;font-weight:600;font-size:34px;letter-spacing:-.022em;background:var(--bord);color:var(--cream);padding:12px 24px 14px;border-radius:14px}
 header h1 .mk{width:45px;height:35px;flex:none;display:block}
 header p{color:var(--ink2);font-size:15px;margin:10px auto 0;max-width:34ch}
@@ -37,16 +37,6 @@ header p.devise{font-style:italic;font-weight:600;font-size:16.5px;color:var(--i
 .band span:nth-child(2){background:var(--oliv)}
 .band span:nth-child(3){background:var(--briq)}
 .band span:nth-child(4){background:var(--orng)}
-header details.plus{text-align:left;font-size:15px;max-width:36ch;margin:14px auto 0}
-header details.plus.zexp{text-align:left;font-size:14.5px;max-width:36ch;margin:15px auto 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 15px}
-header .zexp>summary{padding:12px 0;gap:11px;align-items:flex-start}
-header .zexp>summary::before{margin-top:1px}
-header .zexp .zw{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
-header .zexp .zt{line-height:1.42;color:var(--ink);font-weight:500}
-header .zexp .zs{font-size:12.5px;color:var(--ink3)}
-header .zexp[open] .zs{display:none}
-header .zexp .dc{padding-bottom:13px}
-@media(hover:hover){header .zexp:hover{border-color:var(--ink3)}}
 
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:14px}
 .bscan{width:100%;padding:16px 18px;border:none;border-radius:10px;background:var(--briq);color:var(--cream);font-size:17px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:10px;letter-spacing:-.01em}
@@ -174,7 +164,9 @@ input:focus,textarea:focus{outline:2px solid var(--orng);outline-offset:-1px}
 .lab{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:14px}
 .sous{font-size:15px;margin:16px 0 8px;color:var(--ink)}
 .lab span{font-size:14px;border:1px solid var(--line);border-radius:999px;padding:5px 11px;color:var(--ink2)}
-.garde{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:17px;margin:4px 0 15px;font-size:15px;line-height:1.6}
+.garde{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 17px;margin:4px 0 15px;font-size:15px;line-height:1.6}
+.garde details.plus{margin:0;border-top:1px solid var(--line)}
+.garde details.plus:first-child{border-top:none}
 .garde h3{font-size:16px;font-weight:600;margin-bottom:10px}
 .garde ul{margin:0;padding-left:19px}
 .garde li{margin-bottom:9px}
@@ -196,13 +188,13 @@ a{color:var(--lien)}
 .cur{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:var(--ink);border:1.5px solid var(--card)}
 .ech{position:relative;height:15px;margin-top:3px}
 details.plus{margin:2px 0 14px}
-details.plus>summary{list-style:none;cursor:pointer;font-size:14.5px;color:var(--ink);padding:9px 0;display:flex;align-items:center;gap:8px}
+details.plus>summary{list-style:none;cursor:pointer;font-size:14.5px;color:var(--ink);padding:11px 0;display:flex;align-items:center;gap:9px;font-weight:500}
 details.plus>summary::-webkit-details-marker{display:none}
 details.plus>summary::before{content:"+";display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--sabl);color:var(--cream);font-size:16px;font-weight:600;line-height:1;flex:none}
 @media(hover:hover){details.plus>summary:hover::before{background:var(--bord)}}
 details.plus>summary:focus-visible{outline:2px solid var(--orng);outline-offset:3px;border-radius:7px}
 details.plus[open]>summary::before{content:"\2212"}
-details.plus .dc{font-size:14.5px;color:var(--ink2);line-height:1.6;padding:2px 0 6px}
+details.plus .dc{font-size:14.5px;color:var(--ink2);line-height:1.6;padding:2px 0 12px}
 details.plus .dc p{margin:0 0 10px}
 details.plus .dc p:last-child{margin-bottom:0}
 
@@ -304,10 +296,6 @@ body[data-mode="rapide"] #res .fichw,body[data-mode="rapide"] #res .b-ori,body[d
 <h1><svg class="mk" viewBox="0 0 128 100" aria-hidden="true" focusable="false"><circle cx="40" cy="50" r="34" fill="#c2543f"></circle><rect x="54" y="18" width="64" height="64" rx="9" fill="none" stroke="#f7e6cf" stroke-width="6"></rect></svg><span>Ethiket</span></h1>
 <p class="devise">Un produit scanné, ce qu'on en sait et à quel point on le sait</p>
 <div class="band" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-<details class="plus zexp"><summary><span class="zw"><span class="zt">Ce que fait cette application, et ce qu'elle ne fait pas</span><span class="zs">En savoir plus</span></span></summary><div class="dc">
-<p>Elle ne dit pas si un produit est bon ou mauvais. Elle montre ce qui est établi, ce qui est convergent, ce qui n'est qu'un signal, et d'où vient chaque affirmation.</p>
-<p>Elle couvre aussi le degré de transformation, 25 fiches de labels, les dossiers publics des groupes propriétaires et les mentions d'origine.</p>
-</div></details>
 </header>
 
 <section class="panel">
@@ -347,12 +335,16 @@ body[data-mode="rapide"] #res .fichw,body[data-mode="rapide"] #res .b-ori,body[d
 <div id="res"></div>
 
 <section class="garde">
+<details class="plus"><summary>Ce que fait cette application, et ce qu'elle ne fait pas</summary><div class="dc">
+<p>Elle ne dit pas si un produit est bon ou mauvais. Elle montre ce qui est établi, ce qui est convergent, ce qui n'est qu'un signal, et d'où vient chaque affirmation.</p>
+<p>Elle couvre aussi le degré de transformation, 25 fiches de labels, les dossiers publics des groupes propriétaires et les mentions d'origine.</p>
+</div></details>
 <details class="plus"><summary>Trois limites qui valent pour tout ce qui s'affiche ici</summary><div class="dc">
 <p><strong>La dose reste inconnue.</strong> Les fabricants n'ont pas à indiquer la quantité d'un additif. L'application signale une présence, jamais une quantité : elle ne peut donc pas mesurer une nocivité.</p>
 <p><strong>Les risques portent sur l'alimentation entière.</strong> Les chiffres cités mesurent la part d'aliments ultra-transformés dans un régime, sur plusieurs années, et non le danger d'un seul paquet.</p>
 <p><strong>Un niveau n'est pas une gravité.</strong> Les trois pastilles disent où en est la connaissance, pas à quel point un produit serait dangereux.</p>
 </div></details>
-<details class="plus" style="margin-bottom:0"><summary>Comment les niveaux de preuve sont attribués</summary><div class="dc">
+<details class="plus"><summary>Comment les niveaux de preuve sont attribués</summary><div class="dc">
 <p><strong>Établi</strong> : reconnu par une autorité publique indépendante, comme l'ANSES ou le Centre international de recherche sur le cancer, avec un mécanisme identifié.</p>
 <p><strong>Convergent</strong> : plusieurs types de preuves concordent — une cohorte, une expérimentation animale, un essai humain — ou la même association revient sur plusieurs maladies.</p>
 <p><strong>Signal à confirmer</strong> : une seule cohorte, une analyse de sous-groupe, ou uniquement des données précliniques. La plupart des additifs se trouvent ici.</p>
