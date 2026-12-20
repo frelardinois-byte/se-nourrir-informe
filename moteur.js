@@ -1,14 +1,33 @@
 function norm(s){return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’']/g,"'").replace(/\s+/g," ")}
-function codes(t){const s=new Set();let m;const r=/\be\s?-?\s?(\d{3,4})\s?([a-z]{1,2})?\b/g;while((m=r.exec(t))!==null){s.add("e"+m[1]);if(m[2])s.add("e"+m[1]+m[2])}return s}
+/* Un « E » suivi d'un nombre n'est pas toujours un code d'additif :
+   « vitamine E 300 mg » et « vitamine E 100 % AJR » n'en sont pas. On écarte
+   donc ce qui est précédé de « vitamine » et ce qui est suivi d'une unité. */
+const UNITE=/^\s*(mg|µg|ug|kcal|kj|kg|ml|cl|dl|ui|%|g|l)\b/;
+function codes(t){
+  const s=new Set();let m;const r=/(^|[^a-z0-9])e\s?-?\s?(\d{3,4})/g;
+  while((m=r.exec(t))!==null){
+    const avant=t.slice(Math.max(0,m.index-12),m.index+m[1].length);
+    if(/\bvit(?:amines?|\.)?\s*$/.test(avant))continue;
+    const apres=t.slice(r.lastIndex,r.lastIndex+10);
+    if(UNITE.test(apres))continue;
+    s.add("e"+m[2]);
+    const suf=apres.match(/^\s?([a-z]{1,2})\b/);
+    if(suf)s.add("e"+m[2]+suf[1]);
+  }
+  return s;
+}
 function hit(entry,t,cs){for(const k of entry.k){if(/^e\d/.test(k)){if(cs.has(k))return k}else if(t.includes(k))return k}return null}
 
 function analyse(raw){
-  const t=norm(raw),cs=codes(t),out={add:[],mar:[],mel:[],cs:cs};
+  const t=norm(raw),cs=codes(t),inf=new Set(),out={add:[],mar:[],mel:[],cs:cs,inf:inf};
   for(const a of ADDITIFS){const h=hit(a,t,cs);if(h){out.add.push(a);
     const ec=a.ec||a.k.filter(k=>/^e\d/.test(k));
-    if(!/^e\d/.test(h)&&ec.length<=2){for(const k of ec)cs.add(k)}}}
+    /* Un ingrédient reconnu par son nom ne vaut qu'un seul code. « Carraghénanes »
+       engendrait E407 et E407a, deux additifs distincts dont un seul peut être là :
+       le total gonflé déclenchait un profil de mélange sur une substance inventée. */
+    if(!/^e\d/.test(h)&&ec.length&&ec.length<=2&&!cs.has(ec[0])){cs.add(ec[0]);inf.add(ec[0])}}}
   for(const m of MARQUEURS){const h=hit(m,t,cs);if(h)out.mar.push(m)}
-  for(const x of MELANGES){const f=x.codes.filter(c=>cs.has(c));if(f.length>=x.seuil)out.mel.push({...x,trouves:f})}
+  for(const x of MELANGES){const f=x.codes.filter(c=>cs.has(c));if(f.length>=x.seuil)out.mel.push({...x,trouves:f,deduits:f.filter(c=>inf.has(c))})}
   return out
 }
 

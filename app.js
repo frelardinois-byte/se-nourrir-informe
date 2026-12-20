@@ -252,8 +252,13 @@ function jauge(v,s){
 function niveauNut(v,s){if(v==null||isNaN(v))return null;return v<=s[0]?"bas":v<=s[1]?"moy":"haut"}
 const MOT={bas:"faible",moy:"moyen",haut:"élevé"};
 
+/* Les poudres et sirops portent des catégories de boisson, mais Open Food Facts
+   en donne les nutriments pour 100 g de poudre. Les traiter comme des liquides
+   leur appliquait des seuils deux fois plus bas sous la mention « pour 100 ml ». */
+const PAS_LIQUIDE=/preparation|powder|poudre|instant|soluble|sirop|syrup|concentrat|cordial|mix\b/;
 function estBoisson(p){
   const c=p.categories_tags||[];
+  if(c.some(x=>PAS_LIQUIDE.test(x)))return false;
   return c.some(x=>/beverage|boisson|drink|sodas|waters|juices/.test(x));
 }
 function nb(n){if(n==null||isNaN(n))return null;return Math.round(n*10)/10}
@@ -385,19 +390,39 @@ function accroche(p,r,S){
   return a.charAt(0).toUpperCase()+a.slice(1)+".";
 }
 
+const U_MASSE={kg:1000,l:1000,cl:10,dl:100,ml:1,g:1,cc:1};
+const U_RE="kg|cl|dl|ml|cc|g|l";
+/* Les multipacks : « 6 x 33 cl » vaut 1980 g, pas 330. Lire le premier nombre
+   et ignorer le multiplicateur donnait un prix aux 100 g multiplié par le
+   nombre d'unités, dans un bloc qui annonce ce que le produit coûte vraiment. */
 function qteGrammes(q){
-  if(!q)return null;
-  const t=norm(q).replace(",",".");
-  let m=t.match(/([\d.]+)\s*(kg|l|cl|ml|g|cc)\b/);
+  if(q==null)return null;
+  const t=norm(String(q)).replace(/,/g,".");
+  const un=v=>isNaN(v)?null:v;
+  // Un total net annoncé avant une parenthèse fait foi : « 75 cl (6x12,5 cl) ».
+  let m=t.match(new RegExp("^\\s*([\\d.]+)\\s*("+U_RE+")\\b\\s*\\("));
+  if(m){const v=un(parseFloat(m[1]));if(v!=null)return v*U_MASSE[m[2]]}
+  // « 6 x 33 cl »
+  m=t.match(new RegExp("(\\d+)\\s*[x\u00d7]\\s*([\\d.]+)\\s*("+U_RE+")\\b"));
+  if(m){const n=un(parseFloat(m[1])),v=un(parseFloat(m[2]));
+        if(n!=null&&v!=null)return n*v*U_MASSE[m[3]]}
+  // « 125 g x 4 »
+  m=t.match(new RegExp("([\\d.]+)\\s*("+U_RE+")\\s*[x\u00d7]\\s*(\\d+)\\b"));
+  if(m){const v=un(parseFloat(m[1])),n=un(parseFloat(m[3]));
+        if(n!=null&&v!=null)return v*n*U_MASSE[m[2]]}
+  m=t.match(new RegExp("([\\d.]+)\\s*("+U_RE+")\\b"));
   if(!m)return null;
-  const v=parseFloat(m[1]);
-  if(isNaN(v))return null;
-  return {kg:v*1000,l:v*1000,cl:v*10,ml:v,g:v,cc:v*10}[m[2]]||null;
+  const v=un(parseFloat(m[1]));
+  if(v==null)return null;
+  /* Un « x » non interprété veut dire qu'on n'a pas compris la quantité :
+     mieux vaut ne rien afficher qu'un prix faux. */
+  if(/[x\u00d7]/.test(t))return null;
+  return v*U_MASSE[m[2]];
 }
 function blocPrix(p){
   const g=qteGrammes(p.quantity),kcal=nb((p.nutriments||{})["energy-kcal_100g"]);
   return '<section class="bloc b-prix"><h2>Ce que ça coûte vraiment</h2>'
-   +'<div class="prixrow"><label for="px">Prix payé</label><input type="text" id="px" inputmode="decimal" placeholder="2,49" data-g="'+(g||"")+'" data-k="'+(kcal||"")+'"><span>€</span></div>'
+   +'<div class="prixrow"><label for="px">Prix payé</label><input type="text" id="px" inputmode="decimal" placeholder="2,49" data-g="'+(g||"")+'" data-k="'+(kcal||"")+'" data-u="'+(estBoisson(p)?"100 ml":"100 g")+'"><span>€</span></div>'
    +'<p class="muted" id="pxres">'+(g?"Quantité connue : "+Math.round(g)+" g ou ml.":"La quantité n'est pas connue pour ce produit : seul le prix brut pourra s'afficher.")+"</p>"
    +plus("Pourquoi le coût pour 100 calories","<p>Comparer deux produits au kilo ne dit pas grand-chose : une salade et des biscuits ne se remplacent pas. Le coût pour 100 kilocalories compare ce que coûte réellement l'énergie que l'on achète.</p><p>C'est souvent là qu'apparaît le piège : les aliments ultra-transformés sont fréquemment les moins chers à la calorie. Cette application préfère montrer cet arbitrage plutôt que de conseiller un produit que tout le monde ne peut pas s'offrir.</p>")
    +"</section>";
@@ -407,8 +432,10 @@ function calcPrix(){
   const v=parseFloat(i.value.replace(",",".")),g=parseFloat(i.dataset.g),k=parseFloat(i.dataset.k),out=document.getElementById("pxres");
   if(isNaN(v)||v<=0){out.textContent=g?"Quantité connue : "+Math.round(g)+" g ou ml.":"La quantité n'est pas connue pour ce produit.";return}
   if(isNaN(g)){out.textContent="Prix saisi : "+num(v)+" €. La quantité n'étant pas connue, le coût rapporté ne peut pas être calculé.";return}
-  let t="Soit "+num(v*100/g)+" € pour 100 g";
-  if(!isNaN(k)&&k>0)t+=", et "+num(v*100/(g*k/100))+" € pour 100 kcal";
+  const u=i.dataset.u||"100 g";
+  const euros=x=>x.toFixed(2).replace(".",",");
+  let t="Soit "+euros(v*100/g)+" € pour "+u;
+  if(!isNaN(k)&&k>0)t+=", et "+euros(v*100/(g*k/100))+" € pour 100 kcal";
   out.textContent=t+".";
 }
 
