@@ -294,7 +294,12 @@ function blocNutrition(p){
   }
   if(aucune)h+='<p class="muted" style="padding-top:12px">Open Food Facts ne connaît pas encore le tableau nutritionnel de ce produit.</p>';
   else h+='<p class="muted" style="padding:10px 0 0">Valeurs pour '+u+'.</p>'+plus("D'où viennent ces seuils","<p>Les niveaux faible, moyen et élevé suivent les seuils officiels de l'agence britannique de sécurité alimentaire, la référence utilisée par les étiquetages en feu tricolore. Les deux chiffres sous chaque barre sont ces seuils.</p><p>Pour les boissons ils sont deux fois plus bas, et l'application les adapte automatiquement.</p><p>Les calories n'ont pas de jauge : aucun seuil officiel n'existe pour 100 g, tout dépendant de la portion et du reste de la journée.</p>");
-  h+='<div class="kpi"><div class="kp"><b>'+nAdd+"</b><span>additif"+(nAdd>1?"s":"")+" déclaré"+(nAdd>1?"s":"")+'</span></div><div class="kp"><b>'+(p.nova_group||"?")+'</b><span>groupe NOVA</span></div></div>';
+  /* Un dénombrement et une catégorie sur quatre, à la même taille et côte à côte,
+     s'additionnent dans l'œil du lecteur. Le second porte donc « sur 4 ». */
+  const gnv=Number(p.nova_group)||0;
+  h+='<div class="kpi"><div class="kp"><b>'+nAdd+"</b><span>additif"+(nAdd>1?"s":"")+" déclaré"+(nAdd>1?"s":"")+'</span></div>'
+   +'<div class="kp">'+(gnv?'<b>'+gnv+'<i class="sur"> sur 4</i></b><span>classement NOVA : '+esc(NOVA_T[gnv].toLowerCase())+'</span>'
+                          :'<b class="kp0">non calculé</b><span>classement NOVA</span>')+'</div></div>';
   const la=listeAdditifs(p);
   if(la)h+='<div class="adl">'+la+'</div><div class="addet" id="addet"></div>'
     +'<p class="muted adhint">Touche un additif pour savoir ce que c\'est, pourquoi il est là et ce qui est en jeu.</p>';
@@ -878,6 +883,10 @@ function bandeau(tous,n,nova){
   (n1?'<span class="tv"><span class="pa pa-n1"></span>'+n1+" établi"+(n1>1?"s":"")+"</span>":"")+
   (n2?'<span class="tv"><span class="pa pa-n2"></span>'+n2+" convergent"+(n2>1?"s":"")+"</span>":"")+
   (n3?'<span class="tv"><span class="pa pa-n3"></span>'+n3+" à confirmer</span>":"")+"</div>"
+  /* Ces trois mots étaient affichés sans définition dans le mode par défaut :
+     trois pastilles colorées et un décompte se lisent alors comme une échelle
+     de gravité, ce que la charte passe trois paragraphes à interdire. */
+  +(tous.length?'<p class="legc">Ces trois mentions disent <b>à quel point la recherche est sûre</b>, pas à quel point c\'est grave. Un signal mal établi peut porter sur une chose grave, et une chose bien établie peut être bénigne : Ethiket ne les additionne jamais.</p><p class="legr">Lesquels, et pourquoi : <button type="button" class="b2 bvoir">voir le détail de chaque marqueur</button></p>':"")
   +listeFiches(tous)+"</section>";
 }
 function listeFiches(tous){
@@ -1065,6 +1074,12 @@ document.querySelectorAll('input[name="mode"]').forEach(r=>
 appliquerMode();majPanier();
 window.addEventListener("pagehide",stopScan);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stopScan()});
+document.addEventListener("click",function(e){
+  const b=e.target.closest(".bvoir");if(!b)return;
+  const r=document.querySelector('input[name="mode"][value="complet"]');
+  if(r){r.checked=true;r.dispatchEvent(new Event("change",{bubbles:true}))}
+  const f=document.querySelector("#res .fichw");if(f)f.scrollIntoView({behavior:"smooth",block:"start"});
+});
 if("serviceWorker"in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{})}
 (function(){
   const a=new URLSearchParams(location.search).get("action");
